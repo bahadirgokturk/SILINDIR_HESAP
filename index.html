@@ -1,0 +1,1893 @@
+<title>Silindir Hesap Tezgâhı</title>
+
+<style>
+:root{
+  --copper:#C1743A; --copper-dim:#9A5C2E;
+  --chrome:#5E7A90;
+  --ok:#3F8A62; --warn:#B58730; --crit:#B04A34;
+  --bg:#EDEFF1; --panel:#FFFFFF; --panel-2:#F5F6F7;
+  --ink:#1B1E21; --ink-2:#4A5157; --ink-3:#7C858C;
+  --line:#D6DADE; --line-2:#C2C8CD;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:3px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --copper:#D18B4E; --copper-dim:#B87438; --chrome:#8AA3B6;
+    --ok:#5FB587; --warn:#D6A64B; --crit:#D4705A;
+    --bg:#16191C; --panel:#1D2126; --panel-2:#23282E;
+    --ink:#E8EAEC; --ink-2:#AEB6BD; --ink-3:#7C858C;
+    --line:#2E343A; --line-2:#3B434A;
+  }
+}
+:root[data-theme="dark"]{
+  --copper:#D18B4E; --copper-dim:#B87438; --chrome:#8AA3B6;
+  --ok:#5FB587; --warn:#D6A64B; --crit:#D4705A;
+  --bg:#16191C; --panel:#1D2126; --panel-2:#23282E;
+  --ink:#E8EAEC; --ink-2:#AEB6BD; --ink-3:#7C858C;
+  --line:#2E343A; --line-2:#3B434A;
+}
+:root[data-theme="light"]{
+  --copper:#C1743A; --copper-dim:#9A5C2E; --chrome:#5E7A90;
+  --ok:#3F8A62; --warn:#B58730; --crit:#B04A34;
+  --bg:#EDEFF1; --panel:#FFFFFF; --panel-2:#F5F6F7;
+  --ink:#1B1E21; --ink-2:#4A5157; --ink-3:#7C858C;
+  --line:#D6DADE; --line-2:#C2C8CD;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 64px}
+
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:22px 0 16px;border-bottom:2px solid var(--copper)}
+.brand{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:-.3px}
+.brand span{color:var(--copper)}
+.sub{color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+.spacer{flex:1}
+.hbtn{background:transparent;border:1px solid var(--line-2);border-radius:var(--r);
+  padding:5px 11px;font-family:var(--mono);font-size:12px;color:var(--ink-2);cursor:pointer}
+.hbtn:hover{border-color:var(--copper);color:var(--copper)}
+.hbtn:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.saved{font-family:var(--mono);font-size:11px;color:var(--ok);opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+
+nav{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 20px;
+  border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:transparent;border:0;border-bottom:2px solid transparent;
+  padding:11px 13px;font-family:var(--mono);font-size:12.5px;color:var(--ink-3);
+  cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--copper);border-bottom-color:var(--copper)}
+nav button:focus-visible{outline:2px solid var(--copper);outline-offset:-2px}
+
+.bench{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.bench.wide{grid-template-columns:260px 1fr}
+.bench.solo{grid-template-columns:1fr}
+@media (max-width:900px){.bench,.bench.wide{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.panel-h{padding:11px 14px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.panel-h .dot{width:6px;height:6px;border-radius:50%;background:var(--copper);flex:none}
+.panel-h .sp{flex:1}
+.panel-b{padding:14px}
+
+.field{display:grid;grid-template-columns:1fr 116px;gap:10px;align-items:center;
+  padding:6px 0;border-bottom:1px dashed var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-size:12.5px;color:var(--ink-2)}
+.field label b{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  font-weight:400;letter-spacing:.03em}
+input[type=number],input[type=text],select{width:100%;background:var(--panel-2);
+  border:1px solid var(--line-2);border-radius:var(--r);padding:6px 8px;
+  font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:0;border-color:var(--copper);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--copper) 22%,transparent)}
+.field.wide{grid-template-columns:1fr}
+
+.deriv{font-family:var(--mono);font-size:13px;background:var(--panel-2);
+  border:1px solid var(--line);border-left:3px solid var(--chrome);
+  border-radius:var(--r);padding:12px 14px;overflow-x:auto;white-space:pre;
+  font-variant-numeric:tabular-nums;line-height:1.75;margin:0}
+.deriv em{color:var(--ink-3);font-style:normal}
+.deriv b{color:var(--copper);font-weight:600}
+.formula{font-family:var(--mono);font-size:14px;color:var(--copper);
+  background:color-mix(in srgb,var(--copper) 9%,transparent);
+  border:1px dashed color-mix(in srgb,var(--copper) 40%,transparent);
+  border-radius:var(--r);padding:9px 12px;overflow-x:auto;white-space:pre;margin:0}
+.note{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.note code{font-family:var(--mono);font-size:12px;background:var(--panel-2);
+  padding:1px 4px;border-radius:2px}
+
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.res{background:var(--panel);padding:11px 13px}
+.res .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3)}
+.res .v{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums;
+  margin-top:3px;letter-spacing:-.4px}
+.res .u{font-size:12px;color:var(--ink-3);margin-left:2px}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
+  font-size:11.5px;padding:4px 10px;border-radius:20px;letter-spacing:.03em}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.p-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
+.p-crit{color:var(--crit);background:color-mix(in srgb,var(--crit) 14%,transparent)}
+
+.trace{display:flex;flex-direction:column;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tr{background:var(--panel);padding:10px 13px;display:grid;
+  grid-template-columns:24px 1fr;gap:11px;align-items:start}
+.tr .m{font-family:var(--mono);font-size:13px;line-height:1.45}
+.tr .n{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:3px;
+  white-space:pre-wrap;font-variant-numeric:tabular-nums}
+.tr .ic{font-family:var(--mono);font-size:13px;text-align:center;line-height:1.45}
+.tr.hit{background:color-mix(in srgb,var(--copper) 8%,var(--panel));
+  box-shadow:inset 3px 0 0 var(--copper)}
+.tr.hit .ic{color:var(--copper)}
+.tr.pass .ic{color:var(--ink-3)}
+.tr.skip{opacity:.5}
+
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12.5px;
+  font-variant-numeric:tabular-nums}
+th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line-2);
+  font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);
+  font-weight:500;white-space:nowrap}
+td{padding:5px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.on td{background:color-mix(in srgb,var(--copper) 10%,transparent)}
+table input,table select{padding:3px 6px;font-size:12px}
+
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.op{font-size:12.5px;padding:5px 10px;border-radius:var(--r);line-height:1.3;
+  background:var(--panel-2);border:1px solid var(--line-2)}
+.op.pre{border-color:var(--copper);color:var(--copper);
+  background:color-mix(in srgb,var(--copper) 9%,transparent)}
+.arw{color:var(--ink-3);font-family:var(--mono);font-size:12px}
+
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--copper);border:0;color:#fff;border-radius:var(--r);
+  padding:7px 14px;font-family:var(--mono);font-size:12.5px;cursor:pointer}
+.btn:hover{background:var(--copper-dim)}
+.btn.ghost{background:transparent;border:1px solid var(--line-2);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--copper);color:var(--copper)}
+.btn.sm{padding:3px 8px;font-size:11.5px}
+.btn.danger{background:transparent;border:1px solid var(--line-2);color:var(--ink-3)}
+.btn.danger:hover{border-color:var(--crit);color:var(--crit)}
+.btn:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.warnbox{border:1px solid var(--warn);border-left-width:3px;border-radius:var(--r);
+  background:color-mix(in srgb,var(--warn) 8%,transparent);padding:11px 13px;font-size:12.5px}
+.warnbox b{color:var(--warn)}
+.hide{display:none}
+.mono{font-family:var(--mono)}
+
+/* ---------- açıklama katmanı ---------- */
+.exp{border-left:3px solid var(--chrome);background:color-mix(in srgb,var(--chrome) 7%,transparent);
+  border-radius:var(--r);padding:11px 14px;font-size:12.8px;line-height:1.62;color:var(--ink-2)}
+.exp b{color:var(--ink)}
+.exp .t{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--chrome);margin-bottom:5px}
+.exp code{font-family:var(--mono);font-size:11.5px;background:var(--panel-2);
+  padding:1px 5px;border-radius:2px;color:var(--ink-2)}
+.exp ul{margin:7px 0 0;padding-left:18px}
+.exp li{margin:3px 0}
+.intro{border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:var(--r);
+  background:var(--panel);padding:13px 16px;margin-bottom:20px}
+.intro h3{font-family:var(--mono);font-size:13px;color:var(--copper);margin-bottom:6px;font-weight:600}
+.intro p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.65;max-width:78ch}
+.intro p+p{margin-top:8px}
+body.no-exp .exp,body.no-exp .intro{display:none}
+.glo{display:grid;grid-template-columns:210px 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.glo>div{background:var(--panel);padding:9px 12px;font-size:12.8px;color:var(--ink-2);line-height:1.6}
+.glo>div:nth-child(odd){font-family:var(--mono);font-size:12px;color:var(--copper)}
+@media (max-width:640px){.glo{grid-template-columns:1fr}
+  .glo>div:nth-child(odd){padding-bottom:0}}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+
+/* list picker */
+.plist{display:flex;flex-direction:column;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-height:420px;overflow-y:auto}
+.pitem{background:var(--panel);border:0;text-align:left;padding:8px 11px;cursor:pointer;
+  font-family:var(--mono);font-size:12.5px;color:var(--ink-2);display:flex;
+  justify-content:space-between;gap:8px;align-items:center}
+.pitem:hover{color:var(--ink)}
+.pitem.on{background:color-mix(in srgb,var(--copper) 10%,var(--panel));color:var(--copper);
+  box-shadow:inset 3px 0 0 var(--copper)}
+.pitem .c{font-size:11px;color:var(--ink-3)}
+
+/* bom card */
+.bcard{border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2)}
+.bcard-h{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;
+  align-items:center;flex-wrap:wrap}
+.bcard-b{padding:12px}
+.opgrid{display:flex;flex-direction:column;gap:4px}
+.oprow{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 8px}
+.oprow .ix{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:right}
+.oprow .nm{font-size:13px}
+.oprow.pre .nm{color:var(--copper)}
+.orig{display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  margin-top:1px;letter-spacing:.01em}
+.op .orig{margin-top:2px}
+.mini{background:transparent;border:1px solid var(--line-2);border-radius:2px;
+  width:22px;height:22px;line-height:1;cursor:pointer;color:var(--ink-3);
+  font-family:var(--mono);font-size:12px;padding:0}
+.mini:hover{border-color:var(--copper);color:var(--copper)}
+.tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:2px;
+  background:var(--panel);border:1px solid var(--line-2);color:var(--ink-3)}
+.tag.on{border-color:var(--copper);color:var(--copper)}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="brand">SİLİNDİR <span>HESAP TEZGÂHI</span></div>
+    <div class="sub">Odoo'dan bağımsız sağlama aracı · tüm kurallar, rotalar ve sabitler düzenlenebilir</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="saved" id="saved">kaydedildi</span>
+  <button class="hbtn" id="btn-exp">Açıklamalar: AÇIK</button>
+  <button class="hbtn" id="btn-export" title="Rotalar, kurallar ve sabitler — yedek dosyası">Ayarları yedekle</button>
+  <button class="hbtn" id="btn-import" title="Daha önce yedeklenmiş ayar dosyasını geri yükle">Yedeği yükle</button>
+  <button class="hbtn" id="btn-reset">Fabrika ayarları</button>
+  <button class="hbtn" id="btn-theme">Tema</button>
+</header>
+
+<nav id="tabs">
+  <button data-t="netting" aria-selected="true">01 · Netting &amp; t_req</button>
+  <button data-t="capdusme" aria-selected="false">02 · Çap Düşme</button>
+  <button data-t="tuketim" aria-selected="false">03 · Tüketim</button>
+  <button data-t="rota" aria-selected="false">04 · Rota Seçimi</button>
+  <button data-t="kabul" aria-selected="false">05 · Mal Kabul</button>
+  <button data-t="ozel" aria-selected="false">06 · Özel Formül</button>
+  <button data-t="editor" aria-selected="false">07 · Rota Editörü</button>
+  <button data-t="veri" aria-selected="false">08 · Veri &amp; Sabitler</button>
+  <button data-t="toplu" aria-selected="false">09 · Toplu Hesap (Excel)</button>
+  <button data-t="sozluk" aria-selected="false">10 · Sözlük</button>
+</nav>
+
+<div class="intro" id="i-netting">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Depoda bu işe uyan silindir var mı, varsa üstüne kaç mikron bakır kaplanacak?</b>
+  Sorunun cevabını Odoo'nun kullandığı formüllerle bağımsız olarak hesaplar.</p>
+  <p>Sıra şu: müşterinin istediği bitmiş çaptan kromu düşerek <b>bakırlı çapı</b> buluruz →
+  depodaki silindirin çapıyla farkı alırız → bu fark kabul edilebilir bir <b>tolerans katmanına</b>
+  düşüyor mu bakarız → düşüyorsa <b>gereken bakır kalınlığını</b> hesaplarız.</p>
+</div>
+
+<!-- 01 NETTING -->
+<section id="p-netting" class="bench">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Girdiler</div>
+      <div class="panel-b">
+        <div class="field"><label>Final çap<b>D_final (mm)</b></label><input type="number" id="n_dfinal" value="230" step="0.001"></div>
+        <div class="field"><label>Krom kalınlığı<b>t_krom (mm)</b></label><input type="number" id="n_tkrom" value="0.008" step="0.0001"></div>
+        <div class="field"><label>Depodaki silindir çapı<b>D_lot (mm)</b></label><input type="number" id="n_dlot" value="229.97" step="0.001"></div>
+        <div class="field"><label>Lot bakır kalınlığı<b>t_bakır_lot (mm)</b></label><input type="number" id="n_tbakir" value="0.200" step="0.001"></div>
+        <div class="field wide"><label>Silindir tipi<b>shaft_cone</b></label><select id="n_tip"></select></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Odoo ile karşılaştır</div>
+      <div class="panel-b"><div class="field"><label>Odoo'nun t_req değeri<b>doğrulama</b></label>
+        <input type="number" id="n_odoo" placeholder="—" step="0.001"></div>
+        <div id="n_cmp" style="margin-top:9px"></div></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Sonuç</div>
+      <div class="panel-b"><div class="res-grid" id="n_res"></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Türetme</div>
+      <div class="panel-b stack">
+        <div><div class="lbl">Bakırlı çap</div><pre class="formula" id="n_f1"></pre><pre class="deriv" id="n_d1" style="margin-top:8px"></pre>
+          <div class="exp" style="margin-top:9px"><span class="t">Bu ne demek?</span>
+          Müşteri <b>bitmiş silindirin çapını</b> söyler. Ama o çap kromlu haldeki çaptır.
+          Bakır kaplamayı <b>kromun altına</b> yaptığımız için daha küçük bir çapa kadar çıkmalıyız.
+          <b>Neden 2 ile çarpıyoruz?</b> Krom silindirin her iki yanına biner — bir tarafa 8 mikron
+          binerse çap 16 mikron büyür.<br><br>
+          Krom kalınlığı girilmediyse sistem <b>8 mikron</b> varsayar (Saueressig standardı).
+          Krom sertifikası gelince gerçek değer girilir, hesap kendini yeniler.</div></div>
+
+        <div><div class="lbl">Çap farkı ve tolerans katmanı</div><pre class="formula" id="n_f2"></pre><pre class="deriv" id="n_d2" style="margin-top:8px"></pre>
+          <div class="exp" style="margin-top:9px"><span class="t">Bu ne demek?</span>
+          Elimizdeki silindir ile hedef arasındaki farka bakıyoruz. <b>Mutlak değer</b> alınıyor —
+          silindir hedeften büyük de olsa küçük de olsa fark aynı sayılır.<br><br>
+          Fark üç katmana ayrılıyor (10 / 20 / 30 mikron). Katmanlar dardan genişe taranır,
+          <b>ilk uyan seçilir</b>. Hiçbirine girmezse silindir aday listesinden düşer.<br><br>
+          <b>Neden bu kadar dar?</b> Sistem "çapı tutan" silindir aramıyor —
+          <b>"bakır kaplandıktan sonra tutacak"</b> silindir arıyor. Kalan farkı kaplama
+          kapatacağı için silindirin zaten hedefe çok yakın olması gerekiyor. Bu yüzden
+          az aday çıkması normaldir.</div></div>
+
+        <div><div class="lbl">Gereken bakır</div><pre class="formula" id="n_f3"></pre><pre class="deriv" id="n_d3" style="margin-top:8px"></pre>
+          <div class="exp" style="margin-top:9px"><span class="t">Bu ne demek?</span>
+          İki parçadan oluşuyor:
+          <ul><li><b>Sabit 250 mikron</b> — gravür yapılabilmesi için silindirin çapının
+          en az bu kadar büyümesi gerekiyor. Taban kaplama payı.</li>
+          <li><b>Çap farkı</b> — silindir hedeften küçükse aradaki farkı da bakır kapatacak.</li></ul>
+          <b>Neden ikiye bölüyoruz?</b> Çap iki taraftan büyür. Toplam çap artışının yarısı,
+          tek taraftaki kaplama kalınlığıdır.<br><br>
+          <b>Kontrol:</b> Tolerans içindeki her işte sonuç <b>125–140 mikron</b> arasında
+          çıkmalı. Dışında bir değer görüyorsanız girdilerde hata vardır.</div></div>
+
+        <div><div class="lbl">Kaplama sonrası kalan bakır</div><pre class="formula" id="n_f4"></pre><pre class="deriv" id="n_d4" style="margin-top:8px"></pre>
+          <div class="exp" style="margin-top:9px"><span class="t">Bu ne demek?</span>
+          Silindirde şu an ne kadar bakır varsa, kaplama için gerekeni ondan çıkarıyoruz.<br><br>
+          <b>Dikkat:</b> Bu sonuç negatif çıkabiliyor ve Odoo uyarı vermiyor. Negatif kalan
+          bakır fiziksel olarak imkânsızdır — böyle bir değer görürseniz girdileri kontrol edin.</div></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Tolerans katmanı taraması</div>
+      <div class="panel-b"><div class="tw"><table id="n_tiers"></table></div></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-capdusme">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Depodan seçilen silindire, gravüre girmeden önce bir ön işlem gerekiyor mu?</b>
+  Dört seçenek var: çap düşme (mekanik torna), bakır sıyırma, çelik taşlama, dekrom (kimyasal
+  krom sökme). Ya da hiçbiri — silindir olduğu gibi kullanılır.</p>
+  <p>Karar <b>silindirin yüzey tipine</b> göre değişiyor. Her yüzey için ayrı bir kural seti var
+  ve kurallar <b>sırayla</b> denenir — ilk tutan kazanır, sonrakilere bakılmaz.
+  Aşağıda hangi kuralın neden tuttuğu/tutmadığı sayılarla gösteriliyor.</p>
+  <p>Bu kararın çıktısı doğrudan <b>rota seçimini</b> etkiler: çap düşme çıkarsa Senaryo D,
+  dekrom çıkarsa dekrom rotası devreye girer.</p>
+</div>
+
+<!-- 02 ÇAP DÜŞME -->
+<section id="p-capdusme" class="bench hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Girdiler</div>
+      <div class="panel-b">
+        <div class="field wide"><label>Yüzey tipi<b>surface_type</b></label><select id="c_yuzey"></select></div>
+        <div class="field"><label>Final çap<b>D_final (mm)</b></label><input type="number" id="c_dfinal" value="230" step="0.001"></div>
+        <div class="field"><label>Bakırlı çap (hedef)<b>D_bakırlı (mm)</b></label><input type="number" id="c_dbak" value="229.984" step="0.001"></div>
+        <div class="field"><label>Lot çapı<b>D_lot (mm)</b></label><input type="number" id="c_dlot" value="230.2" step="0.001"></div>
+        <div class="field"><label>Lot bakır kalınlığı<b>t_bakır_lot (mm)</b></label><input type="number" id="c_tbakir" value="0.400" step="0.001"></div>
+        <div class="field"><label>Hedef bakır kalınlığı<b>t_bakır_hedef (mm)</b></label><input type="number" id="c_thedef" value="0.100" step="0.001"></div>
+        <div class="field"><label>Tolerans katmanı<b>tier (0=yok)</b></label><input type="number" id="c_tier" value="2" min="0" step="1"></div>
+        <div class="field wide"><label>Silindir tipi<b>shaft_cone</b></label><select id="c_tip"></select></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Yüzey ayarları</div>
+      <div class="panel-b"><div class="tw"><table id="c_surf"></table></div>
+        <p class="note" style="margin:11px 0 0">Bu değerler <b>08 · Veri &amp; Sabitler</b>'den
+        düzenlenir. Odoo karşılığı <code>cylinder.surface.type</code>.</p></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Karar — iki kural yan yana</div>
+      <div class="panel-b stack">
+        <div id="c_kiyas"></div>
+        <div id="c_karar"></div>
+      </div></div>
+
+    <div class="panel" id="c_excelpanel"><div class="panel-h"><i class="dot"></i>Excel kuralı — müşteri formülü</div>
+      <div class="panel-b stack">
+        <pre class="formula">h  =  ( D_giriş − D_final ) / 2
+F  =  t_bakır  −  h  −  s/2
+
+F ≥ F_min  →  DEKROM        F &lt; F_min  →  ÇAP DÜŞME</pre>
+        <pre class="deriv" id="c_exderiv"></pre>
+        <div class="row">
+          <div class="field" style="grid-template-columns:1fr 100px;flex:1;min-width:220px;border:0">
+            <label>Sıyırma payı (çapta)<b>s (mm)</b></label>
+            <input type="number" step="0.001" id="c_s"></div>
+          <div class="field" style="grid-template-columns:1fr 100px;flex:1;min-width:220px;border:0">
+            <label>Taban kalan bakır<b>F_min (mm)</b></label>
+            <input type="number" step="0.001" id="c_fmin"></div>
+        </div>
+        <div class="exp"><span class="t">Bu formül nereden geldi?</span>
+        Müşterinin <b>"Formülasyon Kromlu silindir bağlama hesabı"</b> Excel'inden çıkarıldı.
+        Sayfadaki 55 satırın tamamında bu formülle birebir eşleşiyor.<br><br>
+        <b>Fiziksel anlamı:</b> Silindiri sıyırma hedefine indirmek için tek taraftan
+        <code>h + s/2</code> kadar malzeme alınacak. Bunu mevcut bakırdan çıkarınca tabanda
+        kalacak bakır bulunur. Kalan <b>F_min</b>'in altına düşerse bakır delinir — o zaman
+        dekrom yapılamaz, mekanik çap düşme gerekir.</div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Çalışan kural seti</div>
+      <div class="panel-b stack"><pre class="formula" id="c_setname"></pre>
+        <div class="exp" id="c_exp"></div>
+        <div class="trace" id="c_trace"></div>
+        <div class="exp"><span class="t">İzi nasıl okunur?</span>
+        <b>▸ bakır renkli satır</b> = kararı veren kural. <b>○</b> = denendi, tutmadı.
+        <b>· soluk</b> = koşul sağlanmadığı için hiç denenmedi.</div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Yönlendirici</div>
+      <div class="panel-b"><pre class="deriv" id="c_disp"></pre></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-tuketim">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Bu silindire kaç kilo bakır ve krom harcanacak?</b> Odoo üretim emri açarken bu hesabı
+  yapıp bileşen olarak reçeteye yazıyor — stoktan düşülen miktar bu.</p>
+  <p>Aslında basit bir hacim hesabı: kaplama, silindirin dış yüzeyine sarılan ince bir tabaka.
+  <b>Çevre × boy × kalınlık</b> hacmi verir, <b>× yoğunluk</b> ağırlığı. Sondaki büyük bölen
+  sadece birim çevirisi (girdiler mm ve mikron karışık olduğu için sonucu kilograma indirir).</p>
+</div>
+
+<!-- 03 TÜKETİM -->
+<section id="p-tuketim" class="bench hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Girdiler</div>
+      <div class="panel-b">
+        <div class="field wide"><label>Malzeme<b>ρ kaynağı</b></label><select id="t_mat"></select></div>
+        <div class="field"><label>Yoğunluk<b>ρ (g/cm³)</b></label><input type="number" id="t_rho" value="8.96" step="0.01"></div>
+        <div class="field wide"><label>Çevre kaynağı<b>perimeter_source</b></label>
+          <select id="t_psrc"><option value="pi_cu">π × çap</option><option value="fixed">Sabit değer</option></select></div>
+        <div class="field"><label>Çap (çevre için)<b>D (mm)</b></label><input type="number" id="t_dia" value="229.984" step="0.001"></div>
+        <div class="field"><label>Sabit çevre<b>P (mm)</b></label><input type="number" id="t_pfix" value="722.51" step="0.01"></div>
+        <div class="field"><label>Boy<b>L (mm)</b></label><input type="number" id="t_len" value="1200" step="1"></div>
+        <div class="field"><label>Kalınlık<b>t (µ)</b></label><input type="number" id="t_th" value="132" step="0.1"></div>
+        <div class="field"><label>Bölme katsayısı<b>divisor</b></label><input type="number" id="t_div" value="1000000000" step="1"></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Odoo ile karşılaştır</div>
+      <div class="panel-b"><div class="field"><label>Odoo'nun sonucu<b>kg</b></label>
+        <input type="number" id="t_odoo" placeholder="—" step="0.0001"></div>
+        <div id="t_cmp" style="margin-top:9px"></div></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Sonuç</div>
+      <div class="panel-b"><div class="res-grid" id="t_res"></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Türetme</div>
+      <div class="panel-b stack"><pre class="formula">m [kg]  =  ρ × P × L × t  ÷  divisor</pre>
+        <pre class="deriv" id="t_deriv"></pre></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Birim türetimi — bölenin ispatı</div>
+      <div class="panel-b"><pre class="deriv" id="t_units"></pre>
+        <div class="exp" style="margin-top:9px"><span class="t">Bu ne demek?</span>
+        Böleni ezberlemeye gerek yok — birimlerden çıkıyor. Kalınlığı mikrondan mm'ye
+        çevirmek 1000'e bölmek, mm³'ü cm³'e çevirmek 1000'e bölmek, gramı kilograma
+        çevirmek 1000'e bölmek. Üçü çarpınca <b>1 milyar</b> ediyor.</div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Divisor duyarlılığı</div>
+      <div class="panel-b"><div class="tw"><table id="t_sens"></table></div>
+        <div class="warnbox" style="margin-top:11px"><b>Bilinen risk:</b> Odoo'da
+        <code>divisor</code> 0 olursa kod yedek olarak 10<sup>7</sup> kullanıyor →
+        sonuç <b>100 kat</b> şişiyor, uyarı vermiyor.</div>
+        <div class="exp" style="margin-top:9px"><span class="t">Sahada nasıl fark edilir?</span>
+        Bir silindire giden bakır <b>kilogram mertebesinde</b> olmalı — 1200 mm boy için
+        yaklaşık 1 kg. Ekranda 100 kg gibi bir sayı görürseniz bu ayar bozulmuştur.
+        Yeri: <b>Stok → Ayarlar → Tüketim Bileşenleri → Bölme Katsayısı</b>,
+        değeri 1.000.000.000 olmalı.</div></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-rota">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Bu silindir hangi operasyon zincirinden geçecek?</b> Standart bir ERP'de bir ürüne bir
+  reçete düşer. Burada aynı ürünün <b>5-6 farklı reçetesi</b> var, çünkü gelen silindirin
+  durumuna göre yapılacak iş değişiyor.</p>
+  <p>Temel kural: <b>silindir ne kadar hazır gelirse o kadar az iş yapılır.</b> Kromlu geliyorsa
+  önce kromu sök, çapı küçült, bakır kapla, parlat, sonra grave et (11 adım). Gravüre hazır
+  geliyorsa direkt grave et (6 adım).</p>
+  <p>Seçim <b>8 basamaklı bir arama</b> ile yapılır — en özel durumdan en genele. Aşağıda hangi
+  basamakta eşleştiği görünüyor.</p>
+</div>
+
+<!-- 04 ROTA SEÇİMİ -->
+<section id="p-rota" class="bench hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Girdiler</div>
+      <div class="panel-b">
+        <div class="field wide"><label>Ürün<b>product_tmpl</b></label><select id="r_urun"></select></div>
+        <div class="field wide"><label>Yüzey tipi<b>surface_type</b></label><select id="r_yuzey"></select></div>
+        <div class="field wide"><label>Silindir durumu<b>cylinder_condition</b></label><select id="r_durum"></select></div>
+        <div class="field"><label>Çap düşme<b>is_diameter_reduction</b></label>
+          <select id="r_dr"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+        <div class="field"><label>Dekrom<b>is_dekrom</b></label>
+          <select id="r_dk"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+        <div class="field"><label>Yeniden işleme<b>is_rework</b></label>
+          <select id="r_rw"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Not</div>
+      <div class="panel-b"><p class="note">Odoo'da dekrom ve çap düşme birbirini dışlar:
+      <code>is_diameter_reduction = cap_dusme_required AND NOT is_dekrom</code>.
+      İkisi birden "Evet" ise dekrom kazanır.</p></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Seçilen reçete</div><div class="panel-b" id="r_sonuc"></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>8 seviyeli öncelik taraması</div>
+      <div class="panel-b stack"><div class="trace" id="r_trace"></div>
+        <div class="exp"><span class="t">Sıra neden böyle?</span>
+        En özel durumdan en genele doğru gidiyor. Bir basamakta eşleşme bulunursa
+        <b>alt basamaklara hiç bakılmaz</b>.
+        <ul>
+          <li><b>1 · Yeniden işleme</b> — hatalı çıkmış silindir, en özel durum</li>
+          <li><b>2 · Dekrom</b> — kimyasal krom sökme kararı çıktıysa</li>
+          <li><b>3-4 · Çap düşme</b> — mekanik çap küçültme kararı çıktıysa (Senaryo D)</li>
+          <li><b>5-6 · Silindir durumu</b> — "Bakır Gravüre Hazır" gibi özel durumlar</li>
+          <li><b>7 · Yüzey tipi</b> — normal Senaryo A / B / C buradan seçilir</li>
+          <li><b>8 · Varsayılan</b> — hiçbiri tutmadıysa</li>
+        </ul></div>
+        <div class="exp"><span class="t">Dikkat</span>
+        Hiçbir basamakta eşleşme bulunamazsa Odoo <b>sessizce</b> kendi varsayılan reçetesini
+        kullanır — sadece log dosyasına yazar, ekranda uyarı çıkmaz. Yanlış rotayla üretim
+        açılabilir. Bu, düzeltilmesi önerilen noktalardan biri.</div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Bu ürünün tüm rotaları</div><div class="panel-b" id="r_hepsi"></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-kabul">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Depoya gelen silindir kabul edilecek mi?</b> Mal kabulde otomatik kalite kararı verilir:
+  Kabul / Şartlı Kabul / Red.</p>
+  <p>Ölçüt <b>çelik et kalınlığı</b>. Eşik, silindirin <b>çevresine ve boyuna</b> göre değişir —
+  silindir ne kadar uzun ve büyük çevreliyse çalışma sırasında o kadar çok eğilme kuvveti biner,
+  daha kalın çelik gerekir.</p>
+  <p>Red çıkan silindir deponun <b>Red Lokasyonu</b>'na yönlendirilir ve netting aramalarında
+  aday olarak çıkmaz.</p>
+</div>
+
+<!-- 05 KABUL -->
+<section id="p-kabul" class="bench hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Girdiler</div>
+      <div class="panel-b">
+        <div class="field"><label>Çevre<b>circumference (mm)</b></label><input type="number" id="k_cev" value="720" step="0.1"></div>
+        <div class="field"><label>Boy<b>length (mm)</b></label><input type="number" id="k_boy" value="1150" step="1"></div>
+        <div class="field"><label>Çelik et kalınlığı<b>steel_wall (mm)</b></label><input type="number" id="k_et" value="13" step="0.01"></div>
+      </div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Karar</div>
+      <div class="panel-b"><div id="k_karar"></div><pre class="deriv" id="k_deriv" style="margin-top:11px"></pre></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Kriter tablosu (düzenlenebilir)</div>
+      <div class="panel-b"><div class="tw"><table id="k_tbl"></table></div>
+        <div class="row" style="margin-top:11px"><button class="btn ghost sm" id="k_add">+ Satır ekle</button></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Aralık boşluğu denetimi</div>
+      <div class="panel-b stack"><div id="k_gaps"></div>
+        <div class="exp"><span class="t">Bu denetim niye var?</span>
+        Kod, boya uyan bir kriter satırı bulamazsa <b>otomatik RED</b> veriyor.
+        Tabloda aralıklar bitişik değilse (örn. bir satır 450'de bitip diğeri 451'de
+        başlıyorsa) arada kalan ölçüler hiçbir satıra uymaz ve sağlam silindir
+        haksız yere reddedilir. Bu denetim o boşlukları bulur.</div></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-ozel">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Kendi formülünüzü yazıp deneyebilirsiniz.</b> Soldaki değişkenler diğer sekmelerdeki
+  hesaplardan otomatik dolar; kendiniz de yeni değişken ekleyebilirsiniz.</p>
+  <p>Kullanımı: <b>"250 yerine 300 olsaydı ne olurdu?"</b>, <b>"başka bir taban payı önersek
+  kaplama kaç mikron olur?"</b> gibi soruları Odoo'ya dokunmadan denemek için.</p>
+</div>
+
+<!-- 06 ÖZEL FORMÜL -->
+<section id="p-ozel" class="bench hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Değişkenler</div>
+      <div class="panel-b"><div id="o_vars"></div>
+        <div class="row" style="margin-top:11px">
+          <input type="text" id="o_vname" placeholder="ad" style="flex:1;min-width:80px">
+          <input type="number" id="o_vval" placeholder="değer" style="width:100px">
+          <button class="btn ghost sm" id="o_vadd">Ekle</button></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Kullanılabilir</div>
+      <div class="panel-b"><p class="note">Aritmetik <code>+ - * / ( ) %</code>,
+      <code>PI</code>, <code>abs()</code>, <code>min()</code>, <code>max()</code>,
+      <code>round()</code>, <code>sqrt()</code>, <code>pow()</code>.<br><br>
+      Koşul: <code>a &lt; b ? x : y</code></p></div></div>
+  </div>
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Yeni formül</div>
+      <div class="panel-b stack">
+        <input type="text" id="o_name" placeholder="Formül adı — örn. t_req (deneme)">
+        <input type="text" id="o_expr" placeholder="(delta_u + 250) / 2">
+        <div class="row"><button class="btn" id="o_add">Formül ekle</button>
+          <span class="note" id="o_prev"></span></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Formül defteri</div>
+      <div class="panel-b"><div class="tw"><table id="o_tbl"></table></div></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-editor">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Rotaları kendiniz kurabilir, değiştirebilirsiniz.</b> Yeni ürün açın, reçete ekleyin,
+  operasyon zincirini sıralayın. Değişiklik anında <b>04 · Rota Seçimi</b> sekmesine yansır.</p>
+  <p><b>Bir reçete nasıl seçilir hale gelir?</b> Kartın üstündeki üç ayar belirler:
+  <b>Yüzey</b> (Kromlu / Çelik / Bakırlı…), <b>Durum</b> (Bakır Gravüre Hazır gibi) ve
+  <b>bayraklar</b> (çap düşme / dekrom / rework). Bunlar Odoo'daki eşleştirme tablosunun
+  karşılığıdır.</p>
+  <p>Örnek: yüzey <b>Kromlu</b>, durum boş, bayrak yok → Senaryo A olur.
+  Sadece <b>çap düşme</b> bayrağı işaretliyse → Senaryo D olur, yüzeyden bağımsız çalışır.</p>
+</div>
+
+<!-- 07 ROTA EDİTÖRÜ -->
+<section id="p-editor" class="bench wide hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Ürünler<span class="sp"></span>
+      <button class="mini" id="e_padd" title="Ürün ekle">+</button></div>
+      <div class="panel-b" style="padding:0"><div class="plist" id="e_plist"></div></div></div>
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Operasyon kütüphanesi</div>
+      <div class="panel-b">
+        <p class="note" style="margin:0 0 9px"><b>Türkçe adı</b> düzenlenebilir —
+        ekranlarda bu görünür. <b>Odoo'daki adı</b> değişmez, karşılaştırma bozulmasın diye
+        saklanır. <b>Hazırlık</b> işaretlisi olanlar bakır renkte gösterilir.</p>
+        <div class="tw" style="max-height:300px"><table id="e_ops"></table></div>
+        <div class="row" style="margin-top:10px">
+          <input type="text" id="e_opnew" placeholder="yeni operasyon adı" style="flex:1;min-width:120px">
+          <button class="btn ghost sm" id="e_opadd">Ekle</button></div></div></div>
+  </div>
+  <div class="stack" id="e_right"></div>
+</section>
+
+<div class="intro hide" id="i-veri">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Sistemin tüm eşiklerini ve referans tablolarını buradan değiştirirsiniz.</b>
+  Bunlar Odoo'da da <b>kod içinde değil, ayar tablolarında</b> tutuluyor — yani gerçek sistemde
+  de bir eşiği değiştirmek için yazılımcıya gerek yok.</p>
+  <p><b>Formül sabitleri</b> ise Odoo'da koda gömülü: 250 mikron taban payı, ikiye bölme,
+  varsayılan 8 mikron krom, 630 mm çevre sınırı. Bunları değiştirmek gerçek sistemde
+  kod değişikliği ister — ama burada deneyebilirsiniz.</p>
+</div>
+
+<!-- 08 VERİ & SABİTLER -->
+<section id="p-veri" class="bench solo hide">
+  <div class="stack">
+    <div class="bench">
+      <div class="panel"><div class="panel-h"><i class="dot"></i>Formül sabitleri</div>
+        <div class="panel-b">
+          <div class="field"><label>t_req taban payı<b>kodda 250 · hardcoded</b></label><input type="number" id="s_taban" value="250" step="1"></div>
+          <div class="field"><label>t_req böleni<b>kodda 2 · çap→yarıçap</b></label><input type="number" id="s_bolen" value="2" step="1"></div>
+          <div class="field"><label>Varsayılan krom payı<b>kodda 0,016 mm</b></label><input type="number" id="s_kromdef" value="0.016" step="0.001"></div>
+          <div class="field"><label>Kabul çevre sınıfı sınırı<b>kodda 630 mm</b></label><input type="number" id="s_cevsinir" value="630" step="1"></div>
+        </div></div>
+      <div class="panel"><div class="panel-h"><i class="dot"></i>Malzemeler (yoğunluk)<span class="sp"></span>
+        <button class="mini" id="v_madd" title="Malzeme ekle">+</button></div>
+        <div class="panel-b"><div class="tw"><table id="v_mat"></table></div></div></div>
+    </div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Yüzey tipleri &amp; çap düşme kuralları<span class="sp"></span>
+      <button class="mini" id="v_sadd" title="Yüzey ekle">+</button></div>
+      <div class="panel-b"><div class="tw"><table id="v_surf"></table></div></div></div>
+
+    <div class="bench">
+      <div class="panel"><div class="panel-h"><i class="dot"></i>Silindir tipleri<span class="sp"></span>
+        <button class="mini" id="v_tadd" title="Tip ekle">+</button></div>
+        <div class="panel-b"><div class="tw"><table id="v_tip"></table></div></div></div>
+      <div class="panel"><div class="panel-h"><i class="dot"></i>Tolerans katmanları<span class="sp"></span>
+        <button class="mini" id="v_tieradd" title="Katman ekle">+</button></div>
+        <div class="panel-b"><div class="tw"><table id="v_tier"></table></div></div></div>
+    </div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Silindir durumları<span class="sp"></span>
+      <button class="mini" id="v_dadd" title="Durum ekle">+</button></div>
+      <div class="panel-b"><div class="tw"><table id="v_dur"></table></div></div></div>
+  </div>
+</section>
+
+<div class="intro hide" id="i-toplu">
+  <h3>Bu sekme ne yapar?</h3>
+  <p><b>Excel'den yapıştırın, hepsini birden hesaplasın.</b> Tek tek girmek yerine 50 silindiri
+  bir seferde geçirebilirsiniz — her satır için bakırlı çap, tolerans katmanı, gereken bakır,
+  ön işlem kararı, seçilecek reçete ve hammadde miktarı hesaplanır.</p>
+  <p><b>Sağlama için:</b> Odoo'nun ürettiği değerleri de sütun olarak eklerseniz
+  (<code>odoo_t_req</code>, <code>odoo_bakir_kg</code>) satır satır karşılaştırır,
+  uyuşmayanları kırmızı işaretler.</p>
+  <p>Sonucu CSV olarak indirip Excel'de açabilirsiniz.</p>
+</div>
+
+<!-- 09 TOPLU HESAP -->
+<section id="p-toplu" class="bench solo hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Veri girişi</div>
+      <div class="panel-b stack">
+        <div class="row">
+          <button class="btn ghost sm" id="tp_tmpl">Şablon indir (CSV)</button>
+          <button class="btn ghost sm" id="tp_file">Dosyadan yükle (CSV)</button>
+          <button class="btn ghost sm" id="tp_demo">Örnek veri doldur</button>
+          <div class="spacer"></div>
+          <button class="btn" id="tp_run">Hesapla</button>
+        </div>
+        <textarea id="tp_in" rows="9" placeholder="Excel'den kopyalayıp buraya yapıştırın (başlık satırı dahil)&#10;veya CSV / noktalı virgülle ayrılmış metin"
+          style="width:100%;background:var(--panel-2);border:1px solid var(--line-2);border-radius:3px;
+          padding:10px;font-family:var(--mono);font-size:12px;resize:vertical"></textarea>
+        <div id="tp_msg"></div>
+      </div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Beklenen sütunlar</div>
+      <div class="panel-b">
+        <div class="tw"><table id="tp_cols"></table></div>
+        <div class="exp" style="margin-top:11px"><span class="t">Nasıl kullanılır?</span>
+        Başlık satırı olmalı; sütun sırası önemli değil, <b>isimlerinden</b> tanınır.
+        Zorunlu olmayan sütunları hiç koymayabilirsiniz — o zaman varsayılan kullanılır.
+        Türkçe karakter, büyük/küçük harf ve boşluk fark etmez
+        (<code>D_final</code>, <code>final çap</code>, <code>FINAL_CAP</code> hepsi çalışır).
+        Ondalık ayırıcı virgül de nokta da olabilir.</div>
+      </div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Sonuçlar<span class="sp"></span>
+      <button class="btn ghost sm" id="tp_csv">CSV indir</button></div>
+      <div class="panel-b"><div class="tw"><table id="tp_out"></table></div>
+        <div id="tp_sum" style="margin-top:12px"></div></div></div>
+  </div>
+</section>
+
+<!-- 10 SÖZLÜK -->
+<section id="p-sozluk" class="bench solo hide">
+  <div class="stack">
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Formül sembolleri</div>
+      <div class="panel-b"><div class="glo">
+        <div>D_final</div><div><b>Final çap</b> — müşterinin istediği bitmiş silindir çapı (kromlu hali). mm</div>
+        <div>D_bakırlı</div><div><b>Bakırlı çap</b> — bakır kaplamanın ulaşması gereken çap. Kromun altındaki ölçü. mm</div>
+        <div>D_lot</div><div><b>Lot çapı</b> — depodaki mevcut silindirin şu anki çapı. mm</div>
+        <div>t_krom</div><div><b>Krom kalınlığı</b> — kaplanacak krom tabakası. Tipik 0,007–0,010 mm</div>
+        <div>t_bakır_lot</div><div><b>Mevcut bakır</b> — depodaki silindirin üstünde şu an duran bakır. mm</div>
+        <div>t_req</div><div><b>Gereken bakır</b> — bu işte kaplanacak bakır kalınlığı. Hesaplanır, girilmez. mikron</div>
+        <div>δ (delta)</div><div><b>Çap farkı</b> — hedef bakırlı çap ile depodaki silindirin çapı arasındaki fark</div>
+        <div>c</div><div><b>Sıyrılacak kalınlık</b> — dekrom kararında, silindiri hedef çapa indirmek için tek taraftan alınacak miktar</div>
+        <div>ρ (rho)</div><div><b>Yoğunluk</b> — bakır 8,96 · krom 7,19 g/cm³</div>
+        <div>P / L</div><div><b>Çevre / Boy</b> — kaplama hacmi hesabında kullanılır. mm</div>
+        <div>µ (mikron)</div><div>0,001 mm. Kaplama kalınlıkları hep mikron konuşulur</div>
+      </div></div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Odoo alan adları → Türkçe karşılığı</div>
+      <div class="panel-b"><div class="glo">
+        <div>surface_type</div><div><b>Silindir yüzeyi</b> — Kromlu / Çelik / Bakırlı / Alüminyum ve kombinasyonları. Rota seçiminin ana girdisi</div>
+        <div>cylinder_condition</div><div><b>Silindir durumu</b> — Yeni / Kullanılmış / Bakır Gravüre Hazır gibi. Silindirin ne kadar işlenmiş geldiği</div>
+        <div>shaft_cone</div><div><b>Silindir tipi</b> — şaftlı mı konik mi. Netting'de kapatılamaz zorunlu eşleşme</div>
+        <div>is_diameter_reduction</div><div><b>Çap düşme gerekli mi</b> — mekanik çap küçültme kararı. Doğruysa Senaryo D rotası seçilir</div>
+        <div>is_dekrom</div><div><b>Dekrom gerekli mi</b> — kimyasal krom sökme kararı. Çap düşmeyle birbirini dışlar</div>
+        <div>is_rework</div><div><b>Yeniden işleme</b> — hatalı çıkmış silindirin baştan işlenmesi</div>
+        <div>tier / tolerance_layer</div><div><b>Tolerans katmanı</b> — çap farkının hangi kabul bandına düştüğü (1 / 2 / 3). 0 = kabul edilmez</div>
+        <div>matched_lot</div><div><b>Eşleşen silindir</b> — netting'in depodan bulup siparişe bağladığı lot</div>
+        <div>netting</div><div><b>Silindir eşleştirme</b> — yeni silindir almak yerine depodaki uygun silindiri tekrar kullanma</div>
+        <div>line_release_state</div><div><b>Satır serbest bırakma durumu</b> — Bekliyor / Hazır / Başlatıldı. "Bekliyor"da kalırsa üretim emri açılmaz</div>
+        <div>BoM</div><div><b>Reçete</b> — hangi malzemeler ve hangi operasyon zinciri. Aynı ürünün birden fazla reçetesi var</div>
+        <div>routing / operasyon</div><div><b>Rota</b> — reçeteye bağlı iş adımları listesi</div>
+        <div>MO (mrp.production)</div><div><b>Üretim emri</b> — "1 adet P100 üret" emri. Sipariş başına bir tane</div>
+        <div>WO (mrp.workorder)</div><div><b>İş emri</b> — üretim emrindeki tek bir operasyon. MO başına N tane</div>
+        <div>lot / stock.lot</div><div><b>Silindir kimliği</b> — her fiziksel silindirin izlenebilir kaydı</div>
+        <div>divisor</div><div><b>Bölme katsayısı</b> — tüketim formülünün birim çevirisi. 1.000.000.000 olmalı</div>
+      </div></div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Operasyon adları</div>
+      <div class="panel-b"><div class="glo">
+        <div>dechroming</div><div><b>Dekrom</b> — kimyasal banyoda krom tabakasını sökme</div>
+        <div>undersizing process</div><div><b>Çap küçültme</b> — bakır kaplamaya yer açmak için çapı hedefin altına indirme</div>
+        <div>circumference reduction</div><div><b>Çevre/çap küçültme</b> — Senaryo D'nin ilk adımı</div>
+        <div>coppering</div><div><b>Bakır kaplama</b> — galvanik banyo</div>
+        <div>copper finishing</div><div><b>Bakır işleme</b> — kaplanan bakırı ölçüye getirme</div>
+        <div>polishing</div><div><b>Parlatma</b></div>
+        <div>engraving</div><div><b>Gravür</b> — elmas uçla oyma (E-Gravur)</div>
+        <div>Laser imaging</div><div><b>Lazer görüntüleme</b> — DLS yöntemi, elmas uç yerine lazer</div>
+        <div>laser imaging autotypical<br>+ etching autotypical</div><div><b>Otomatik tipografi + dağlama</b> — asitle oyma yöntemi</div>
+        <div>coating for laser</div><div><b>Lazer öncesi kaplama</b> — dağlanacak yüzeyin hazırlanması</div>
+        <div>chroming</div><div><b>Krom kaplama</b> — son yüzey, aşınma direnci için</div>
+        <div>cylindercertificate</div><div><b>Silindir sertifikası</b> — ölçü ve kalite kaydı</div>
+        <div>proof print technical<br>proof print color</div><div><b>Teknik / renkli prova baskı</b> — müşteriye gönderilmeden önce deneme</div>
+        <div>cLynx proof print check</div><div><b>cLynx prova kontrolü</b> — dijital karşılaştırma sistemi</div>
+        <div>check combined print</div><div><b>Birleşik baskı kontrolü</b> — tüm renkler birlikte kontrol</div>
+        <div>prepare cylinder dispatch</div><div><b>Sevkiyat hazırlığı</b> — paketleme ve gönderim</div>
+        <div>embossing milling<br>embossing laser imaging</div><div><b>Kabartma freze / lazer</b> — E-serisi ürünlerde desen açma</div>
+        <div>brushing / sandblasting</div><div><b>Fırçalama / kumlama</b> — kabartma öncesi yüzey hazırlığı</div>
+      </div></div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Ön işlem kararları</div>
+      <div class="panel-b"><div class="glo">
+        <div>cap_dusme</div><div><b>Bakırlı çap düşme</b> — mekanik olarak (elmas torna) çapı küçültme</div>
+        <div>bakir_siyirma</div><div><b>Bakır sıyırma</b> — mevcut bakırı tamamen alıp yeniden kaplama. Bakır çok inceyse yapılır</div>
+        <div>celik_capdusme</div><div><b>Çelik çap düşme</b> — çıplak çelik silindirin taşlanması</div>
+        <div>dekrom</div><div><b>Dekrom</b> — kimyasal banyoda krom sökme. Sadece kromlu yüzeyde ve bakır yeterliyse</div>
+      </div></div></div>
+
+    <div class="panel"><div class="panel-h"><i class="dot"></i>Senaryo isimleri</div>
+      <div class="panel-b"><div class="glo">
+        <div>Senaryo A</div><div><b>Yüzeyi Kromlu</b> — müşteri eski kromlu silindiri geri verdi. En uzun rota: dekrom → çap düşür → bakır kapla → parlat → işle → kromla</div>
+        <div>Senaryo B</div><div><b>Yüzeyi Çelik</b> — çıplak çelik geldi. Kısa rota</div>
+        <div>Senaryo C</div><div><b>Yüzeyi Bakır</b> — bakır kaplı geldi, dekrom gerekmiyor. Orta uzunlukta</div>
+        <div>Senaryo D</div><div><b>Çap Düşme</b> — önce çap küçültme, sonra normal akış. Yüzeyden bağımsız</div>
+        <div>"… Hazır"</div><div><b>Duruma özel</b> — Bakır Gravüre/Lazere/İşlemeye Hazır. En kısa rotalar</div>
+        <div>Rework</div><div><b>Yeniden İşleme</b> — hatalı çıkan silindirin baştan işlenmesi</div>
+      </div></div></div>
+  </div>
+</section>
+
+<p class="note" style="margin-top:28px;color:var(--ink-3);font-family:var(--mono);font-size:11.5px">
+Bu araç Odoo'ya bağlı değildir — hesapları bağımsız olarak yeniden üretir.
+Tüm değişiklikler tarayıcıya otomatik kaydedilir. Başka bilgisayara taşımak için
+"Dışa aktar" kullanın.</p>
+
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const nf=(v,d=3)=>Number.isFinite(v)?v.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ═══════════ FABRİKA VERİSİ ═══════════ */
+const OPS_PRE=["dechroming","undersizing process","undersizing / polishmaster",
+ "circumference reduction","circumferrence reduction","coppering","copper finishing",
+ "polishing","coating for laser","copper finishing (CFM start)"];
+const OPS_ALL=[...OPS_PRE,"engraving","engraving (1st)","engraving (2nd - Double E-Gravur)",
+ "Laser imaging","laser imaging autotypical","etching autotypical","chroming",
+ "cylindercertificate","cylindercertificate (DLS QC)","cylindercertificate (etching QC)",
+ "cylindercertificate (engraving QC)","proof print technical","cLynx proof print check",
+ "proof print color","check combined print","prepare cylinder dispatch","barrel proof",
+ "check cylinder measurements","Engraving data provision","embossing milling",
+ "embossing laser imaging","brushing","sandblasting","sandblasting (2nd)",
+ "embossing and height measurement","final check embossing tobacco",
+ "dechroming (rework)","undersizing process (rework)","coppering (rework)",
+ "copper finishing (rework)","coating for laser (rework)",
+ "laser imaging autotypical (rework)","etching autotypical (rework)",
+ "check combined print (rework)"];
+
+const OPS_TR={
+ "dechroming":"Dekrom — krom sökme","undersizing process":"Çap küçültme",
+ "undersizing / polishmaster":"Çap küçültme / Polishmaster",
+ "circumference reduction":"Çevre küçültme","circumferrence reduction":"Çevre küçültme",
+ "coppering":"Bakır kaplama","copper finishing":"Bakır işleme",
+ "copper finishing (CFM start)":"Bakır işleme (CFM başlangıç)","polishing":"Parlatma",
+ "coating for laser":"Lazer öncesi kaplama","engraving":"Gravür",
+ "engraving (1st)":"Gravür — 1. geçiş","engraving (2nd - Double E-Gravur)":"Gravür — 2. geçiş (çift kanal)",
+ "Laser imaging":"Lazer görüntüleme (DLS)","laser imaging autotypical":"Otomatik tipografi lazer",
+ "etching autotypical":"Otomatik dağlama (asit)","chroming":"Krom kaplama",
+ "cylindercertificate":"Silindir sertifikası","cylindercertificate (DLS QC)":"Silindir sertifikası — DLS kontrol",
+ "cylindercertificate (etching QC)":"Silindir sertifikası — dağlama kontrol",
+ "cylindercertificate (engraving QC)":"Silindir sertifikası — gravür kontrol",
+ "proof print technical":"Teknik prova baskı","cLynx proof print check":"cLynx prova kontrolü",
+ "proof print color":"Renkli prova baskı","check combined print":"Birleşik baskı kontrolü",
+ "prepare cylinder dispatch":"Sevkiyat hazırlığı","barrel proof":"Namlu provası",
+ "check cylinder measurements":"Ölçü kontrolü","Engraving data provision":"Gravür verisi hazırlama",
+ "embossing milling":"Kabartma freze","embossing laser imaging":"Kabartma lazer",
+ "brushing":"Fırçalama","sandblasting":"Kumlama","sandblasting (2nd)":"Kumlama — 2. geçiş",
+ "embossing and height measurement":"Kabartma ve yükseklik ölçümü",
+ "final check embossing tobacco":"Kabartma son kontrol",
+ "dechroming (rework)":"Dekrom (yeniden işleme)","undersizing process (rework)":"Çap küçültme (yeniden işleme)",
+ "coppering (rework)":"Bakır kaplama (yeniden işleme)","copper finishing (rework)":"Bakır işleme (yeniden işleme)",
+ "coating for laser (rework)":"Lazer öncesi kaplama (yeniden işleme)",
+ "laser imaging autotypical (rework)":"Otomatik tipografi lazer (yeniden işleme)",
+ "etching autotypical (rework)":"Otomatik dağlama (yeniden işleme)",
+ "check combined print (rework)":"Birleşik baskı kontrolü (yeniden işleme)"};
+
+const T1=["cylindercertificate","proof print color","check combined print","prepare cylinder dispatch"];
+const B=(code,surf,cond,fl,ops)=>({code,surf,cond,dr:!!(fl&1),dk:!!(fl&2),rw:!!(fl&4),ops});
+
+const FACTORY={
+ sabit:{taban:250,bolen:2,kromdef:0.016,cevsinir:630},
+ mats:[{name:"Bakır (Cu)",rho:8.96},{name:"Krom (Cr)",rho:7.19},
+       {name:"Nikel (Ni)",rho:8.90},{name:"Gümüş (Ag)",rho:10.49}],
+ tips:[{key:"shaft",label:"Şaftlı"},{key:"cone",label:"Konik"}],
+ surf:[
+  {name:"Bakirli",mode:"copper_thickness",minDelta:0.35,siyEsik:170,siyIzin:true,dekrom:false,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Celik",mode:"steel_diameter",minDelta:0.36,siyEsik:170,siyIzin:false,dekrom:false,minKalan:0.17,defType:"celik_capdusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Kromlu",mode:"copper_thickness",minDelta:0.35,siyEsik:170,siyIzin:false,dekrom:true,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Aluminyum",mode:"none",minDelta:0.35,siyEsik:170,siyIzin:false,dekrom:false,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Krom-Bakır",mode:"both",minDelta:0.36,siyEsik:170,siyIzin:true,dekrom:false,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Bakır-Krom",mode:"both",minDelta:0.36,siyEsik:170,siyIzin:true,dekrom:false,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100},
+  {name:"Çelik-Bakır-Krom",mode:"both",minDelta:0.36,siyEsik:170,siyIzin:false,dekrom:false,minKalan:0.17,defType:"cap_dusme",sCapta:0.200,tabanBakir:0.100}],
+ durum:[{name:"Yeni",skip:true},{name:"Kullanılmış",skip:false},{name:"Oversize'lı",skip:false},
+  {name:"Bakır Gravüre Hazır",skip:false},{name:"Bakır Lazere Hazır",skip:false},
+  {name:"Bakır İşlemeye Hazır",skip:false},{name:"Yeniden İşleme",skip:false}],
+ tier:[{tier:1,tip:"shaft",tol:10,minCu:170},{tier:2,tip:"shaft",tol:20,minCu:190},
+  {tier:3,tip:"shaft",tol:30,minCu:200},{tier:1,tip:"cone",tol:10,minCu:200},
+  {tier:2,tip:"cone",tol:20,minCu:210},{tier:3,tip:"cone",tol:30,minCu:220}],
+ kabul:[["lte_630",300,450,7.0,4.5],["lte_630",451,600,7.7,5.2],["lte_630",601,750,8.3,5.8],
+  ["lte_630",751,900,9.0,6.5],["lte_630",901,1050,10.0,7.5],["lte_630",1051,1200,11.0,8.5],
+  ["lte_630",1201,1300,12.0,9.5],["lte_630",1301,1500,13.0,10.5],["lte_630",1501,2000,14.0,11.5],
+  ["gt_630",300,450,9.0,6.5],["gt_630",451,600,9.0,6.5],["gt_630",601,750,9.0,6.5],
+  ["gt_630",751,900,9.0,6.5],["gt_630",901,1000,11.5,9.0],["gt_630",1001,1100,12.0,9.5],
+  ["gt_630",1101,1200,12.75,10.25],["gt_630",1201,1300,13.0,10.5],["gt_630",1301,1400,14.0,11.5],
+  ["gt_630",1401,99999,15.0,12.5]],
+ ops:OPS_ALL.map(n=>({name:n,pre:OPS_PRE.includes(n),tr:OPS_TR[n]||n})),
+ boms:{
+  P100:[
+   B("P100 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","polishing","engraving","chroming",...T1]),
+   B("P100 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["engraving","chroming",...T1]),
+   B("P100 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["coppering","copper finishing","polishing","engraving","chroming",...T1]),
+   B("P100 - Bakır Gravüre Hazır",null,"Bakır Gravüre Hazır",0,["engraving","chroming",...T1]),
+   B("P100 - Çap Düşme (Senaryo D)",null,null,1,["circumferrence reduction","coppering","copper finishing","polishing","engraving","chroming",...T1])],
+  P101:[
+   B("P101 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","polishing","coating for laser","laser imaging autotypical","etching autotypical","chroming",...T1]),
+   B("P101 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["coating for laser","laser imaging autotypical","etching autotypical","chroming",...T1]),
+   B("P101 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["coppering","copper finishing","polishing","coating for laser","laser imaging autotypical","etching autotypical","chroming",...T1]),
+   B("P101 - Bakır Lazere Hazır",null,"Bakır Lazere Hazır",0,["coating for laser","laser imaging autotypical","etching autotypical","chroming","proof print technical","cLynx proof print check",...T1]),
+   B("P101 - Çap Düşme (Senaryo D)",null,null,1,["undersizing process","coppering","copper finishing","polishing","coating for laser","laser imaging autotypical","etching autotypical","chroming",...T1]),
+   B("P101 - Yeniden İşleme",null,null,4,["dechroming (rework)","undersizing process (rework)","coppering (rework)","copper finishing (rework)","coating for laser (rework)","laser imaging autotypical (rework)","etching autotypical (rework)","check combined print (rework)","prepare cylinder dispatch"])],
+  P103:[
+   B("P103 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","Laser imaging","chroming",...T1]),
+   B("P103 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["Laser imaging","chroming",...T1]),
+   B("P103 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["coppering","copper finishing","Laser imaging","chroming",...T1]),
+   B("P103 - Bakır Lazere Hazır",null,"Bakır Lazere Hazır",0,["copper finishing","Laser imaging","chroming","cylindercertificate","proof print technical","cLynx proof print check","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P103 - Çap Düşme (Senaryo D)",null,null,1,["undersizing process","coppering","copper finishing","Laser imaging","chroming",...T1])],
+  P104:[
+   B("P104 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","polishing","engraving","Laser imaging","engraving","chroming",...T1]),
+   B("P104 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["engraving","Laser imaging","engraving","chroming",...T1]),
+   B("P104 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["coppering","copper finishing","polishing","engraving","Laser imaging","engraving","chroming",...T1]),
+   B("P104 - Bakır Lazere Hazır",null,"Bakır Lazere Hazır",0,["copper finishing","coating for laser","laser imaging autotypical","etching autotypical","engraving","chroming","cylindercertificate (etching QC)","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P104 - Çap Düşme (Senaryo D)",null,null,1,["undersizing process","coppering","copper finishing","polishing","engraving","Laser imaging","engraving","chroming",...T1])],
+  P105:[B("P105 - Rechrome","Kromlu",null,0,["dechroming","chroming","proof print technical","cLynx proof print check","proof print color","check combined print","prepare cylinder dispatch"])],
+  P106:[B("P106 - Sadece Prova",null,null,0,["proof print color","check combined print","prepare cylinder dispatch"])],
+  P107:[
+   B("P107 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","Laser imaging","engraving","chroming","cylindercertificate","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P107 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["coppering","copper finishing","Laser imaging","engraving","chroming","cylindercertificate","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P107 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["undersizing process","coppering","copper finishing","Laser imaging","engraving","chroming","cylindercertificate","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P107 - Bakır İşlemeye Hazır",null,"Bakır İşlemeye Hazır",0,["Laser imaging","engraving","chroming","cylindercertificate","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P107 - Çap Düşme (Senaryo D)",null,null,1,["circumference reduction","coppering","copper finishing","Laser imaging","engraving","chroming","cylindercertificate","proof print technical","cLynx proof print check","cylindercertificate (engraving QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P107 - Rework",null,null,4,[])],
+  P108:[
+   B("P108 - Yüzeyi Kromlu (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","laser imaging autotypical","etching autotypical","Laser imaging","chroming","cylindercertificate","cylindercertificate (DLS QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P108 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["coppering","copper finishing","laser imaging autotypical","etching autotypical","Laser imaging","chroming","cylindercertificate","cylindercertificate (DLS QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P108 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["undersizing process","coppering","copper finishing","laser imaging autotypical","etching autotypical","Laser imaging","chroming","cylindercertificate","cylindercertificate (DLS QC)","proof print color","check combined print","prepare cylinder dispatch"]),
+   B("P108 - Bakır İşlemeye Hazır",null,"Bakır İşlemeye Hazır",0,["laser imaging autotypical","etching autotypical","Laser imaging","chroming",...T1]),
+   B("P108 - Çap Düşme (Senaryo D)",null,null,1,["circumference reduction","coppering","copper finishing","laser imaging autotypical","etching autotypical","Laser imaging","chroming",...T1]),
+   B("P108 - Master (Etching+DLS)",null,null,0,[])],
+  P109:[
+   B("P109 - Yüzeyi Krom (Senaryo A)","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","polishing","engraving (1st)","engraving (2nd - Double E-Gravur)","chroming",...T1]),
+   B("P109 - Yüzeyi Çelik (Senaryo B)","Celik",null,0,["coppering","copper finishing","polishing","engraving (1st)","engraving (2nd - Double E-Gravur)","chroming",...T1]),
+   B("P109 - Yüzeyi Bakır (Senaryo C)","Bakirli",null,0,["undersizing process","coppering","copper finishing","polishing","engraving (1st)","engraving (2nd - Double E-Gravur)","chroming",...T1]),
+   B("P109 - İşlemeye Hazır",null,"Bakır İşlemeye Hazır",0,["engraving (1st)","engraving (2nd - Double E-Gravur)","chroming",...T1]),
+   B("P109 - Çap Düşme (Senaryo D)",null,null,1,["circumference reduction","coppering","copper finishing","polishing","engraving (1st)","engraving (2nd - Double E-Gravur)","chroming",...T1])],
+  P110:[B("P110 - Barrel Proof",null,null,0,["barrel proof"])],
+  P200:[
+   B("P200 - Yüzeyi Krom Silindir","Kromlu",null,0,["dechroming","undersizing process","coppering","copper finishing","cylindercertificate","prepare cylinder dispatch"]),
+   B("P200 - CU Sevk","Celik",null,0,[]),
+   B("P200 - Çap Düşme (Yüzey Önemli Değil)",null,null,1,["circumference reduction","coppering","copper finishing","cylindercertificate","prepare cylinder dispatch"])],
+  P201:[B("P201 - Ballard",null,null,0,[])],
+  E150:[
+   B("E150 - Yüzey Krom-Bakır","Krom-Bakır",null,0,["undersizing / polishmaster","coppering","copper finishing","check cylinder measurements","Engraving data provision","embossing milling","brushing","sandblasting","chroming","embossing and height measurement","final check embossing tobacco","prepare cylinder dispatch"]),
+   B("E150 - Çelik-Bakır-Krom (Çap Düşme)","Çelik-Bakır-Krom",null,1,["circumference reduction","coppering","copper finishing","check cylinder measurements","Engraving data provision","embossing milling","brushing","sandblasting","chroming","embossing and height measurement","final check embossing tobacco","prepare cylinder dispatch"]),
+   B("E150 - Aluminyum (CFM)","Aluminyum",null,0,["copper finishing (CFM start)","check cylinder measurements","Engraving data provision","embossing milling","brushing","sandblasting","chroming","embossing and height measurement","final check embossing tobacco","prepare cylinder dispatch"])],
+  E152:[
+   B("E152 - Yüzey Bakır-Krom","Bakır-Krom",null,0,["undersizing / polishmaster","coppering","copper finishing","check cylinder measurements","embossing laser imaging","sandblasting","embossing and height measurement","sandblasting (2nd)","chroming","final check embossing tobacco","prepare cylinder dispatch"]),
+   B("E152 - Çelik-Bakır-Krom (Çap Düşme)","Çelik-Bakır-Krom",null,1,["circumference reduction","coppering","copper finishing","check cylinder measurements","embossing laser imaging","sandblasting","embossing and height measurement","sandblasting (2nd)","chroming","final check embossing tobacco","prepare cylinder dispatch"]),
+   B("E152 - Aluminyum (CFM)","Aluminyum",null,0,["copper finishing (CFM start)","check cylinder measurements","embossing laser imaging","sandblasting","embossing and height measurement","sandblasting (2nd)","chroming","final check embossing tobacco","prepare cylinder dispatch"])],
+  E160:[B("E160 - Rework Embossing",null,null,0,[])]
+ }
+};
+
+/* ═══════════ DURUM ═══════════ */
+let D=clone(FACTORY);
+let custom=[], cvars={delta_u:14,t_req:132,D_lot:229.97,D_final:230,t_krom:0.008,t_bakir:0.2,L:1200,rho:8.96};
+let selProd=Object.keys(D.boms)[0];
+const LS="silindir-tezgah-v2";
+
+function save(){ try{ localStorage.setItem(LS,JSON.stringify({D,custom,cvars}));
+  const s=$("saved"); s.classList.add("on"); clearTimeout(save._t);
+  save._t=setTimeout(()=>s.classList.remove("on"),1100);}catch(e){} }
+function migrate(){
+  (D.ops||[]).forEach(o=>{ if(!o.tr) o.tr=OPS_TR[o.name]||o.name; });
+  (D.surf||[]).forEach(s=>{ if(s.sCapta==null)s.sCapta=0.200; if(s.tabanBakir==null)s.tabanBakir=0.100; });
+}
+
+/* Excel kuralı — müşteri formülü (Kromlu silindir bağlama hesabı.xlsx)
+   h = (D_giriş − D_final) / 2
+   F = t_bakır − h − s/2
+   F ≥ F_min → DEKROM   ·   F < F_min → ÇAP DÜŞME                       */
+function excelKural(D_giris, D_final, t_bakir, s){
+  const sC=(s&&s.sCapta!=null)?s.sCapta:0.200;
+  const fmin=(s&&s.tabanBakir!=null)?s.tabanBakir:0.100;
+  const h=(D_giris-D_final)/2;
+  const F=t_bakir-h-sC/2;
+  const gereken=fmin+sC/2+h;
+  return {h,F,fmin,sC,gereken,typ:(F>=fmin-1e-9)?"dekrom":"cap_dusme"};
+}
+function load(){ try{ const r=localStorage.getItem(LS); if(!r)return;
+  const d=JSON.parse(r); if(d.D)D=d.D; if(d.custom)custom=d.custom; if(d.cvars)cvars=d.cvars;
+  if(!D.boms[selProd]) selProd=Object.keys(D.boms)[0];}catch(e){} finally{ migrate(); } }
+const isPre=n=>{const o=D.ops.find(x=>x.name===n);return o?o.pre:false;};
+const opTr=n=>{const o=D.ops.find(x=>x.name===n);return (o&&o.tr)||OPS_TR[n]||n;};
+const surfNames=()=>D.surf.map(s=>s.name);
+
+/* ═══════════ SEKMELER ═══════════ */
+const TABS=["netting","capdusme","tuketim","rota","kabul","ozel","editor","veri","toplu","sozluk"];
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-t]"); if(!b)return;
+  [...$("tabs").children].forEach(x=>x.setAttribute("aria-selected",x===b));
+  TABS.forEach(t=>{
+    $("p-"+t).classList.toggle("hide",t!==b.dataset.t);
+    const i=$("i-"+t); if(i)i.classList.toggle("hide",t!==b.dataset.t);});
+});
+$("btn-exp").addEventListener("click",()=>{
+  const off=document.body.classList.toggle("no-exp");
+  $("btn-exp").textContent="Açıklamalar: "+(off?"KAPALI":"AÇIK");
+  try{localStorage.setItem(LS+"-exp",off?"0":"1");}catch(e){}
+});
+
+/* ═══════════ 01 NETTING ═══════════ */
+function calcNetting(){
+  const k=D.sabit,Df=+$("n_dfinal").value,tk=+$("n_tkrom").value,Dl=+$("n_dlot").value,
+    tb=+$("n_tbakir").value,tip=$("n_tip").value;
+  const usedDef=!(tk>0);
+  const Db=Df?(usedDef?Df-k.kromdef:Df-2*tk):0;
+  const dmm=Math.abs(Dl-Db),du=dmm*1000;
+  const tiers=D.tier.filter(t=>t.tip===tip).sort((a,b)=>a.tier-b.tier);
+  let layer=0,hit=null;
+  for(const t of tiers){if(du<=t.tol){layer=t.tier;hit=t;break;}}
+  const treq=(du+k.taban)/(k.bolen||1);
+  const cuu=tb*1000,after=treq?cuu-treq:cuu;
+
+  $("n_res").innerHTML=[["Bakırlı çap",nf(Db,3),"mm"],["Çap farkı",nf(du,1),"µ"],
+    ["Katman",layer||"—",layer?"tier":""],["Gereken bakır",nf(treq,1),"µ"],["Kalan bakır",nf(after,1),"µ"]]
+    .map(([a,b,c])=>`<div class="res"><div class="k">${a}</div><div class="v">${b}<span class="u">${c}</span></div></div>`).join("")
+   +`<div class="res"><div class="k">Durum</div><div style="margin-top:6px">${
+     layer?`<span class="pill p-ok">Eşik içi · tier ${layer}</span>`:`<span class="pill p-crit">Eşik dışı</span>`}</div></div>`
+   +(after<0?`<div class="res"><div class="k">Uyarı</div><div style="margin-top:6px"><span class="pill p-warn">Kalan bakır negatif</span></div></div>`:"");
+
+  $("n_f1").textContent=usedDef?`D_bakırlı  =  D_final  −  ${k.kromdef}          (krom girilmedi, varsayılan)`
+    :"D_bakırlı  =  D_final  −  2 × t_krom";
+  $("n_d1").innerHTML=usedDef?`= ${nf(Df)} − ${k.kromdef}\n<b>= ${nf(Db)} mm</b>`
+    :`= ${nf(Df)} − 2 × ${nf(tk,4)}\n= ${nf(Df)} − ${nf(2*tk,4)}\n<b>= ${nf(Db)} mm</b>`;
+  $("n_f2").textContent="δ_mm = | D_lot − D_bakırlı |     δ_µ = δ_mm × 1000";
+  $("n_d2").innerHTML=`δ_mm = | ${nf(Dl)} − ${nf(Db)} | = ${nf(dmm,4)} mm\nδ_µ  = ${nf(dmm,4)} × 1000 = <b>${nf(du,1)} µ</b>\n\n`+
+    (layer?`tier ${layer} eşiği ${hit.tol} µ  →  ${nf(du,1)} ≤ ${hit.tol}  <b>UYDU</b>`
+          :`<em>hiçbir katmana girmedi${tiers.length?" (max "+tiers[tiers.length-1].tol+" µ)":""}</em>`);
+  $("n_f3").textContent=`t_req  =  ( δ_µ  +  ${k.taban} )  ÷  ${k.bolen}`;
+  $("n_d3").innerHTML=`= ( ${nf(du,1)} + ${k.taban} ) ÷ ${k.bolen}\n= ${nf(du+k.taban,1)} ÷ ${k.bolen}\n<b>= ${nf(treq,2)} µ</b>`;
+  $("n_f4").textContent="kalan_bakır  =  t_bakır_lot[µ]  −  t_req";
+  $("n_d4").innerHTML=`t_bakır_lot = ${nf(tb,3)} mm × 1000 = ${nf(cuu,1)} µ\n= ${nf(cuu,1)} − ${nf(treq,2)}\n<b>= ${nf(after,2)} µ</b>`+
+    (after<0?`\n\n<em>⚠ negatif — kodda bu kontrol edilmiyor</em>`:"");
+
+  $("n_tiers").innerHTML=`<tr><th>tier</th><th>tip</th><th>tolerans µ</th><th>δ_µ ≤ tol?</th><th>min bakır µ</th><th>lot ≥ min?</th></tr>`+
+    (tiers.length?tiers.map(t=>{const ok=du<=t.tol,cuOk=cuu>=t.minCu;
+      return `<tr class="${t.tier===layer?"on":""}"><td>${t.tier}</td><td>${esc(t.tip)}</td><td>${t.tol}</td>
+      <td>${ok?"✓":"✗"}</td><td>${t.minCu}</td><td>${cuOk?"✓":"<span style='color:var(--warn)'>✗</span>"}</td></tr>`}).join("")
+      :`<tr><td colspan="6" style="color:var(--ink-3)">Bu tip için katman tanımlı değil.</td></tr>`);
+
+  const od=$("n_odoo").value;
+  $("n_cmp").innerHTML=od===""?`<span class="note">Odoo'daki <code>t_req_mikron</code> değerini girin.</span>`
+    :(()=>{const d=Math.abs(+od-treq);return d<0.01?`<span class="pill p-ok">Birebir uyuyor</span>`
+      :`<span class="pill p-crit">Fark ${nf(d,3)} µ</span><div class="note" style="margin-top:7px">Tezgâh ${nf(treq,3)} · Odoo ${nf(+od,3)}</div>`;})();
+  cvars.delta_u=du;cvars.t_req=treq;cvars.D_lot=Dl;cvars.D_final=Df;cvars.t_krom=tk;cvars.t_bakir=tb;renderVars();
+}
+
+/* ═══════════ 02 ÇAP DÜŞME ═══════════ */
+const TIPADI={cap_dusme:"Bakırlı çap düşme",bakir_siyirma:"Bakır sıyırma",
+  celik_capdusme:"Çelik çap düşme (taşlama)",dekrom:"Dekrom (kimyasal)"};
+function calcCap(){
+  const sn=$("c_yuzey").value,s=D.surf.find(x=>x.name===sn);
+  if(!s){$("c_trace").innerHTML="";$("c_karar").innerHTML="";return;}
+  const Df=+$("c_dfinal").value,Db=+$("c_dbak").value,Dl=+$("c_dlot").value,
+    tb=+$("c_tbakir").value,th=+$("c_thedef").value,tier=+$("c_tier").value,tip=$("c_tip").value;
+  const k=D.sabit,du=Math.abs(Dl-Db)*1000,treq=(du+k.taban)/(k.bolen||1),cuu=tb*1000;
+  const con=D.tier.find(t=>t.tip===tip&&t.tier===tier);
+  let set="",tr=[],res=[false,null];
+  const add=(m,n,st)=>tr.push({m,n,st});
+
+  $("c_disp").innerHTML=`yüzey = lot.yüzey VEYA sipariş.yüzey  →  <b>${esc(sn)}</b>\n`+
+   `mod   = yüzey.çap_düşme_kontrol_modu  →  <b>${esc(s.mode)}</b>\n\n`+
+   (s.mode==="none"?`mod = "none"  →  <b>İŞLEM YOK</b> (bypass)`
+    :`yüzey adına göre yönlendirme  →  <b>${sn==="Kromlu"?"KURAL SETİ 1 (Kromlu)":sn==="Celik"?"KURAL SETİ 2 (Çelik)":
+      sn==="Bakirli"?"KURAL SETİ 3 (Bakırlı)":"KURAL SETİ 4 (Kombi)"}</b>`);
+
+  if(s.mode==="none"){set='mod = "none"  →  kontrol yapılmaz';
+    add("Bypass",`Yüzey "${sn}" için çap düşme kontrolü kapalı.`,"skip");}
+  else if(sn==="Kromlu"){
+    set="KURAL SETİ 1 — KROMLU";
+    if(Df<=0)add("D_final ≤ 0","hesap yapılamaz","hit");
+    else{const r1=tb<s.minKalan;
+      add("KURAL 1: t_bakır < min_kalan → ÇAP DÜŞME",`${nf(tb,3)} < ${nf(s.minKalan,3)} ?  ${r1?"EVET":"HAYIR"}`,r1?"hit":"pass");
+      if(r1)res=[true,"cap_dusme"];
+      else{
+        if(!s.dekrom)add("KURAL 2: dekrom mümkün?","yüzey.dekrom_mümkün = HAYIR → atlanır","skip");
+        else if(!(Dl>Df))add("KURAL 2: D_lot > D_final ?",`${nf(Dl)} > ${nf(Df)} ?  HAYIR → dekrom yok`,"pass");
+        else{const c=(Dl-Df)/2,a=c<tb,b=(tb-c)>s.minKalan;
+          add("KURAL 2: c = (D_lot − D_final) ÷ 2",`c = (${nf(Dl)} − ${nf(Df)}) ÷ 2 = ${nf(c,4)} mm`,"pass");
+          add("  c < t_bakır ?",`${nf(c,4)} < ${nf(tb,3)} ?  ${a?"EVET":"HAYIR"}`,"pass");
+          add("  (t_bakır − c) > min_kalan ?",`${nf(tb,3)} − ${nf(c,4)} = ${nf(tb-c,4)}   →  ${nf(tb-c,4)} > ${nf(s.minKalan,3)} ?  ${b?"EVET":"HAYIR"}`,(a&&b)?"hit":"pass");
+          if(a&&b)res=[true,"dekrom"];}
+        if(!res[0])add("KURAL 3: diğer","hiçbiri tutmadı → normal kullanım","hit");}}}
+  else if(sn==="Celik"){
+    set="KURAL SETİ 2 — ÇELİK";
+    if(Df<=0||th<=0)add("Ön koşul",`D_final=${nf(Df)} , hedef_bakır=${nf(th,3)} → kontrol atlanır`,"skip");
+    else{const esik=Df-s.minDelta,r=Dl>esik;
+      add("eşik = D_final − çelik_kaplama_payı",`= ${nf(Df)} − ${nf(s.minDelta,3)} = ${nf(esik,4)} mm`,"pass");
+      add("D_lot > eşik → ÇELİK ÇAP DÜŞME",`${nf(Dl)} > ${nf(esik,4)} ?  ${r?"EVET":"HAYIR"}`,"hit");
+      res=r?[true,s.defType||"celik_capdusme"]:[false,null];}}
+  else if(sn==="Bakirli"){
+    set="KURAL SETİ 3 — BAKIRLI  ⚠ doğrulanmamış (kodda TODO)";
+    if(cuu<=0)add("t_bakır_µ ≤ 0","lot bakırı yok → işlem yok","hit");
+    else{
+      if(s.siyIzin){const r=cuu<s.siyEsik;
+        add("KURAL 1: sıyırma izni VAR, t_bakır_µ < eşik → BAKIR SIYIRMA",`${nf(cuu,1)} < ${nf(s.siyEsik,1)} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+        if(r)res=[true,"bakir_siyirma"];}
+      else add("KURAL 1: sıyırma izni","yüzey.sıyırma_izni = YOK → atlanır","skip");
+      if(!res[0]){const r=cuu<treq;
+        add("KURAL 2: t_bakır_µ < t_req → ÇAP DÜŞME",`${nf(cuu,1)} < ${nf(treq,1)} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+        if(r)res=[true,"cap_dusme"];}
+      if(!res[0]){if(con){const r=cuu<con.minCu;
+          add("KURAL 3: t_bakır_µ < katman.min_bakır → ÇAP DÜŞME",`tier ${tier} min = ${con.minCu} µ  →  ${nf(cuu,1)} < ${con.minCu} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+          if(r)res=[true,"cap_dusme"];}
+        else add("KURAL 3: katman kuralı","bu tier tanımlı değil → atlanır","skip");}
+      if(!res[0])add("KURAL 4: diğer","hiçbiri tutmadı → işlem yok","hit");}}
+  else{
+    set="KURAL SETİ 4 — KOMBİ  (A bloğu: bakır · B bloğu: çelik)";
+    const aA=(s.mode==="copper_thickness"||s.mode==="both")&&cuu>0;
+    const bA=(s.mode==="steel_diameter"||s.mode==="both")&&cuu===0&&th>0;
+    add("Blok seçimi",`mod = ${s.mode} · t_bakır_µ = ${nf(cuu,1)}\nA bloğu (bakır): ${aA?"AÇIK":"kapalı"}   ·   B bloğu (çelik): ${bA?"AÇIK":"kapalı"}`,"pass");
+    if(aA){
+      if(s.siyIzin){const r=cuu<s.siyEsik;
+        add("A1: t_bakır_µ < sıyırma eşiği → BAKIR SIYIRMA",`${nf(cuu,1)} < ${nf(s.siyEsik,1)} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+        if(r)res=[true,"bakir_siyirma"];}
+      else add("A1: sıyırma izni","YOK → atlanır","skip");
+      if(!res[0]){const r=cuu<treq;
+        add("A2: t_bakır_µ < t_req → ÇAP DÜŞME",`${nf(cuu,1)} < ${nf(treq,1)} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+        if(r)res=[true,"cap_dusme"];}
+      if(!res[0]&&con){const r=cuu<con.minCu;
+        add("A3: t_bakır_µ < katman.min_bakır → ÇAP DÜŞME",`${nf(cuu,1)} < ${con.minCu} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+        if(r)res=[true,"cap_dusme"];}}
+    if(!res[0]&&bA){const esik=Df-s.minDelta,r=Dl>esik;
+      add("B1: eşik = D_final − çelik payı",`= ${nf(Df)} − ${nf(s.minDelta,3)} = ${nf(esik,4)}`,"pass");
+      add("B1: D_lot > eşik → ÇELİK ÇAP DÜŞME",`${nf(Dl)} > ${nf(esik,4)} ?  ${r?"EVET":"HAYIR"}`,r?"hit":"pass");
+      if(r)res=[true,s.defType||"celik_capdusme"];}
+    if(!res[0])add("Sonuç","hiçbir blok tetiklenmedi → işlem yok","hit");}
+
+  $("c_setname").textContent=set;
+  $("c_exp").innerHTML=`<span class="t">Bu kural seti ne diyor?</span>`+(
+   s.mode==="none"
+    ? `Bu yüzey için çap düşme kontrolü <b>tamamen kapalı</b>. Alüminyum kaplanmadığı için
+       ön işlem kararı gerekmez — silindir doğrudan işleme gider.`
+   :sn==="Kromlu"
+    ? `<b>1.</b> Bakır <b>${nf(s.minKalan,3)} mm</b>'den inceyse tabaka zayıftır → mekanik çap düşme (elmas torna).<br>
+       <b>2.</b> Bakır yeterliyse dekrom denenir. Dekrom için silindirin hedeften kalın olması,
+       sıyrılacak miktarın (<code>c</code>) mevcut bakırdan az olması ve <b>işlem sonrası en az
+       ${nf(s.minKalan,3)} mm bakır kalması</b> gerekir. Yoksa bakır delinir, çeliğe iner.<br>
+       <b>3.</b> Hiçbiri tutmazsa silindir olduğu gibi kullanılır.<br><br>
+       <b>Not:</b> Kromlu silindirde bakır sıyırma yapılmaz — müşteri kuralı.`
+   :sn==="Celik"
+    ? `Tek kural var: çıplak çelik silindir <b>${nf(s.minDelta,3)} mm</b>'den kalınsa üstüne
+       kaplama yapacak yer kalmaz, taşlanması gerekir. Bu değer yaklaşık
+       <b>2 × bakır + krom</b> kaplamanın çapa katacağı miktardır.<br><br>
+       <b>Tek yönlü kontrol:</b> sadece "fazla kalın" durumu tetikler. Silindirin ince olması
+       sorun sayılmaz — bakır kalınlığı artırılarak telafi edilir.`
+   :sn==="Bakirli"
+    ? `Üç kural sırayla denenir:<br>
+       <b>1.</b> Bakır <b>${nf(s.siyEsik,0)} µ</b>'dan inceyse sıyırıp baştan kaplamak daha sağlıklı.<br>
+       <b>2.</b> Mevcut bakır, gereken kaplamadan azsa çap düşme.<br>
+       <b>3.</b> Tolerans katmanının kendi minimum bakır şartı sağlanmıyorsa çap düşme.<br><br>
+       <b style="color:var(--warn)">⚠ Bu kural seti doğrulanmamış.</b> Odoo kodunda aynen şu not var:
+       <i>"Müşteri Bakırlı için açık formül vermedi. Şu an eski sistemin mantığı korunuyor."</i>
+       Yani bu yüzeyde sistemin verdiği karar müşteri onaylı değil.`
+    : `Karma yüzey — iki blok var ve <b>birbirini dışlar</b>:<br>
+       <b>A bloğu</b> silindirde bakır varsa çalışır (Bakırlı kurallarının aynısı).<br>
+       <b>B bloğu</b> silindirde hiç bakır yoksa çalışır (Çelik kurallarının aynısı).<br><br>
+       Hangisinin açık olacağını yüzeyin <b>kontrol modu</b> ayarı belirler:
+       şu an <code>${esc(s.mode)}</code>.`);
+  $("c_trace").innerHTML=tr.map(t=>`<div class="tr ${t.st}"><div class="ic">${t.st==="hit"?"▸":t.st==="skip"?"·":"○"}</div>
+    <div><div class="m">${esc(t.m)}</div><div class="n">${esc(t.n)}</div></div></div>`).join("");
+  const [req,typ]=res;
+  $("c_karar").innerHTML=req
+    ? `<div class="note">Rota seçiminde Odoo kararı
+       <code>${typ==="dekrom"?"is_dekrom = true":"is_diameter_reduction = true"}</code> olarak kullanılır.</div>`
+    : `<div class="note">Odoo "ön işlem yok" dediği için rota seçimi yüzey/durum eşleşmesine düşer.</div>`;
+
+  /* ── Excel kuralı ── */
+  const ex=excelKural(Dl,Df,tb,s);
+  if($("c_s").value===""||+$("c_s").value!==s.sCapta)$("c_s").value=s.sCapta;
+  if($("c_fmin").value===""||+$("c_fmin").value!==s.tabanBakir)$("c_fmin").value=s.tabanBakir;
+  $("c_exderiv").innerHTML=
+   `h = ( ${nf(Dl)} − ${nf(Df)} ) / 2 = <b>${nf(ex.h,4)} mm</b>\n`+
+   `F = ${nf(tb,3)} − (${nf(ex.h,4)}) − ${nf(ex.sC,3)}/2\n`+
+   `  = ${nf(tb,3)} − (${nf(ex.h,4)}) − ${nf(ex.sC/2,3)}\n`+
+   `<b>  = ${nf(ex.F,4)} mm</b>\n\n`+
+   `${nf(ex.F,4)} ${ex.F>=ex.fmin-1e-9?"≥":"<"} ${nf(ex.fmin,3)}  →  <b>${
+     ex.typ==="dekrom"?"DEKROM":"ÇAP DÜŞME"}</b>\n\n`+
+   `<em>eşdeğer: dekrom için gereken bakır = ${nf(ex.fmin,3)} + ${nf(ex.sC/2,3)} + (${nf(ex.h,4)}) = ${nf(ex.gereken,4)} mm</em>`;
+
+  /* ── Karşılaştırma ── */
+  const odooTyp=req?typ:null;
+  const ayni=(odooTyp===ex.typ);
+  const cell=(bas,t,cls)=>`<div class="res"><div class="k">${bas}</div>
+    <div style="margin-top:7px"><span class="pill ${cls}">${esc(t)}</span></div></div>`;
+  $("c_kiyas").innerHTML=`<div class="res-grid">`+
+    cell("Odoo kuralı",req?(TIPADI[odooTyp]||odooTyp):"Ön işlem yok",req?"p-warn":"p-ok")+
+    cell("Excel kuralı (müşteri)",TIPADI[ex.typ],"p-warn")+
+    cell("Sonuç",ayni?"Aynı karar":"AYRIŞMA VAR",ayni?"p-ok":"p-crit")+
+   `</div>`+(ayni?"":`<div class="warnbox" style="margin-top:11px">
+     <b>İki kural farklı karar veriyor.</b> Odoo <b>${esc(req?(TIPADI[odooTyp]||odooTyp):"ön işlem yok")}</b>,
+     müşteri formülü <b>${esc(TIPADI[ex.typ])}</b> diyor.
+     ${s.name==="Kromlu"?`Odoo'nun dekrom için istediği bakır <b>${nf(s.minKalan+ex.h,4)} mm</b>,
+       Excel'in istediği <b>${nf(ex.gereken,4)} mm</b> — aradaki fark
+       <b>${nf(Math.abs(ex.gereken-(s.minKalan+ex.h))*1000,0)} mikron</b>.`:""}</div>`);
+  const si=D.surf.indexOf(s);
+  $("c_surf").innerHTML=`<tr><th>alan</th><th>değer</th></tr>`+
+   `<tr><td>kontrol modu</td><td><select data-cs="mode">${
+     ["none","copper_thickness","steel_diameter","both"].map(m=>
+       `<option ${s.mode===m?"selected":""}>${m}</option>`).join("")}</select></td></tr>`+
+   `<tr><td>çelik kaplama payı</td><td><input type="number" step="0.001" data-cs="minDelta" value="${s.minDelta}" style="width:92px"> mm</td></tr>`+
+   `<tr><td>sıyırma eşiği</td><td><input type="number" step="1" data-cs="siyEsik" value="${s.siyEsik}" style="width:78px"> µ</td></tr>`+
+   `<tr><td>sıyırma izni</td><td><input type="checkbox" data-cs="siyIzin" ${s.siyIzin?"checked":""}></td></tr>`+
+   `<tr><td>dekrom mümkün</td><td><input type="checkbox" data-cs="dekrom" ${s.dekrom?"checked":""}></td></tr>`+
+   `<tr><td>min kalan bakır</td><td><input type="number" step="0.001" data-cs="minKalan" value="${s.minKalan}" style="width:92px"> mm</td></tr>`+
+   `<tr><td>varsayılan tip</td><td><select data-cs="defType">${
+     ["cap_dusme","bakir_siyirma","celik_capdusme","dekrom"].map(t=>
+       `<option ${s.defType===t?"selected":""}>${t}</option>`).join("")}</select></td></tr>`;
+  ["c_s","c_fmin"].forEach(id=>{const el=$(id);
+    if(el.dataset.wired)return; el.dataset.wired="1";
+    el.addEventListener("input",()=>{
+      const t=D.surf.find(x=>x.name===$("c_yuzey").value); if(!t)return;
+      if(id==="c_s")t.sCapta=+el.value; else t.tabanBakir=+el.value;
+      save();calcCap();});});
+  $("c_surf").querySelectorAll("[data-cs]").forEach(el=>{
+    const isChk=el.type==="checkbox";
+    el.addEventListener(isChk?"change":"input",()=>{
+      const f=el.dataset.cs, t=D.surf[si];
+      t[f]=isChk?el.checked:(el.tagName==="SELECT"?el.value:+el.value);
+      save(); calcCap(); calcRota();
+      if($("v_surf").children.length)renderVeri();});});
+}
+
+/* ═══════════ 03 TÜKETİM ═══════════ */
+function calcTuk(){
+  const mi=+$("t_mat").value,mat=D.mats[mi];
+  if(mat)$("t_rho").value=mat.rho;
+  $("t_rho").disabled=!!mat;
+  const rho=+$("t_rho").value,src=$("t_psrc").value,Dd=+$("t_dia").value,
+    Pf=+$("t_pfix").value,L=+$("t_len").value,t=+$("t_th").value,dv=+$("t_div").value;
+  const P=src==="fixed"?Pf:Math.PI*Dd, m=dv?rho*P*L*t/dv:0;
+  $("t_res").innerHTML=[["Çevre",nf(P,2),"mm"],["Hacim",nf(P*L*t/1e6,3),"cm³"],
+    ["Kütle",nf(m,4),"kg"],["Kütle",nf(m*1000,1),"g"]]
+    .map(([a,b,c])=>`<div class="res"><div class="k">${a}</div><div class="v">${b}<span class="u">${c}</span></div></div>`).join("")
+    +`<div class="res"><div class="k">Mertebe</div><div style="margin-top:6px">${
+      m>0&&m<10?`<span class="pill p-ok">Makul</span>`:m>=10?`<span class="pill p-crit">Şüpheli — çok yüksek</span>`
+      :`<span class="pill p-warn">Sıfır / eksik girdi</span>`}</div></div>`;
+  $("t_deriv").innerHTML=(src==="fixed"?`P = ${nf(Pf,2)} mm  <em>(sabit)</em>\n`:`P = π × ${nf(Dd,3)} = ${nf(P,4)} mm\n`)+
+   `\nm = ${nf(rho,2)} × ${nf(P,4)} × ${nf(L,1)} × ${nf(t,2)} ÷ ${dv.toLocaleString("tr-TR")}\n`+
+   `  = ${(rho*P).toFixed(4)} × ${nf(L,1)} × ${nf(t,2)} ÷ ${dv.toLocaleString("tr-TR")}\n`+
+   `  = ${(rho*P*L).toFixed(2)} × ${nf(t,2)} ÷ ${dv.toLocaleString("tr-TR")}\n`+
+   `  = ${(rho*P*L*t).toFixed(0)} ÷ ${dv.toLocaleString("tr-TR")}\n<b>  = ${nf(m,4)} kg</b>`;
+  $("t_units").innerHTML=`Hacim [mm³] = P × L × (t ÷ 1000)          <em>mikron → mm</em>\n`+
+   `Hacim [cm³] = mm³ ÷ 1000  =  P × L × t ÷ 10⁶\nKütle  [g]  = ρ × cm³     =  ρ × P × L × t ÷ 10⁶\n`+
+   `Kütle  [kg] = g ÷ 1000    =  ρ × P × L × t ÷ <b>10⁹</b>`;
+  $("t_sens").innerHTML=`<tr><th>divisor</th><th>sonuç kg</th><th>doğruya oran</th><th></th></tr>`+
+    [1e9,1e8,1e7,1e6].map(d=>{const v=rho*P*L*t/d,ratio=1e9/d;
+      return `<tr class="${d===dv?"on":""}"><td>${d.toLocaleString("tr-TR")}</td><td>${nf(v,4)}</td>
+      <td>${ratio===1?"—":"×"+ratio.toLocaleString("tr-TR")}</td>
+      <td>${d===1e9?'<span class="pill p-ok">doğru</span>':d===1e7?'<span class="pill p-crit">kodda yedek</span>':""}</td></tr>`}).join("");
+  const od=$("t_odoo").value;
+  $("t_cmp").innerHTML=od===""?`<span class="note">Odoo'nun hesapladığı kg değerini girin.</span>`
+    :(()=>{const d=Math.abs(+od-m),r=m?(+od)/m:0;
+      return d<0.0005?`<span class="pill p-ok">Birebir uyuyor</span>`
+        :`<span class="pill p-crit">Fark ${nf(d,4)} kg</span><div class="note" style="margin-top:7px">Oran ×${nf(r,3)} — ${
+          Math.abs(r-100)<5?"<b>100 kat</b> → divisor 10⁷ kullanılmış olabilir":"girdi farkı olabilir"}</div>`;})();
+  cvars.rho=rho;cvars.L=L;renderVars();
+}
+
+/* ═══════════ 04 ROTA SEÇİMİ ═══════════ */
+function findBom(prod,surf,cond,dr,dk,rw){
+  const list=D.boms[prod]||[],tr=[];
+  const seek=(f,lbl)=>{const m=list.find(f);tr.push({lbl,hit:!!m,name:m?m.code:null});return m;};
+  let m=null;
+  if(rw){if(surf)m=seek(b=>b.rw&&b.surf===surf,"1a · rework + yüzey");
+         if(!m)m=seek(b=>b.rw,"1b · rework (yüzeysiz)");}
+  else tr.push({lbl:"1 · rework",skip:true});
+  if(!m){if(dk){if(surf)m=seek(b=>b.dk&&b.surf===surf,"2a · dekrom + yüzey");
+                if(!m)m=seek(b=>b.dk,"2b · dekrom (yüzeysiz)");}
+         else tr.push({lbl:"2 · dekrom",skip:true});}
+  if(!m){if(dr&&surf)m=seek(b=>b.dr&&b.surf===surf,"3 · çap düşme + yüzey");
+         else tr.push({lbl:"3 · çap düşme + yüzey",skip:true});}
+  if(!m){if(dr){m=seek(b=>b.dr&&!b.surf,"4a · çap düşme (yüzeysiz kayıt)");
+                if(!m)m=seek(b=>b.dr,"4b · çap düşme (herhangi)");}
+         else tr.push({lbl:"4 · çap düşme",skip:true});}
+  const cl=b=>!b.dr&&!b.dk&&!b.rw;
+  if(!m){if(cond&&surf)m=seek(b=>cl(b)&&b.surf===surf&&b.cond===cond,"5 · durum + yüzey");
+         else tr.push({lbl:"5 · durum + yüzey",skip:true});}
+  if(!m){if(cond)m=seek(b=>cl(b)&&b.cond===cond,"6 · durum tek");
+         else tr.push({lbl:"6 · durum tek",skip:true});}
+  if(!m){if(surf)m=seek(b=>cl(b)&&b.surf===surf&&!b.cond,"7 · yüzey tek");
+         else tr.push({lbl:"7 · yüzey tek",skip:true});}
+  if(!m)m=seek(b=>cl(b)&&!b.surf&&!b.cond,"8 · master");
+  return {bom:m,tr};
+}
+function calcRota(){
+  const prod=$("r_urun").value,surf=$("r_yuzey").value||null,
+    cond=$("r_durum").value||null;
+  let dr=$("r_dr").value==="1",dk=$("r_dk").value==="1";
+  const rw=$("r_rw").value==="1"; if(dk)dr=false;
+  const {bom,tr}=findBom(prod,surf,cond,dr,dk,rw);
+  $("r_sonuc").innerHTML=bom
+    ? `<div class="mono" style="font-size:14px;color:var(--copper);margin-bottom:4px">${esc(bom.code)}</div>
+       <div class="note" style="margin-bottom:12px">${bom.ops.length} operasyon</div>`+
+      (bom.ops.length?`<div class="chain">`+bom.ops.map((o,i)=>
+        `${i?'<span class="arw">→</span>':""}<span class="op ${isPre(o)?"pre":""}" title="${esc(o)}">
+         ${esc(opTr(o))}<span class="orig">${esc(o)}</span></span>`).join("")+`</div>
+        <p class="note" style="margin:12px 0 0"><span class="op pre" style="padding:2px 7px">renkli</span>
+        = hazırlık operasyonu. Küçük gri yazı Odoo'daki orijinal adıdır.</p>`
+        :`<div class="warnbox"><b>Bu reçetede hiç operasyon yok.</b> Üretim emri açılır ama iş emri oluşmaz.</div>`)
+    : `<div class="warnbox"><b>Eşleşme bulunamadı.</b> Odoo bu durumda sessizce kendi varsayılan reçetesini kullanır.</div>`;
+  $("r_trace").innerHTML=tr.map(t=>`<div class="tr ${t.skip?"skip":t.hit?"hit":"pass"}">
+    <div class="ic">${t.skip?"·":t.hit?"▸":"○"}</div><div><div class="m">${esc(t.lbl)}</div>
+    <div class="n">${t.skip?"koşul sağlanmadı, atlandı":t.hit?esc(t.name):"eşleşme yok"}</div></div></div>`).join("");
+  const list=D.boms[prod]||[];
+  $("r_hepsi").innerHTML=`<div class="tw"><table><tr><th>reçete</th><th>yüzey</th><th>durum</th><th>bayrak</th><th>adım</th></tr>`+
+    list.map(b=>`<tr class="${bom&&b===bom?"on":""}"><td>${esc(b.code)}</td><td>${esc(b.surf||"—")}</td>
+      <td>${esc(b.cond||"—")}</td><td>${[b.dr?"DR":"",b.dk?"DK":"",b.rw?"RW":""].filter(Boolean).join(" ")||"—"}</td>
+      <td>${b.ops.length||'<span style="color:var(--crit)">0</span>'}</td></tr>`).join("")+`</table></div>`;
+}
+
+/* ═══════════ 05 KABUL ═══════════ */
+function calcKabul(redrawTable){
+  const k=D.sabit,cev=+$("k_cev").value,boy=+$("k_boy").value,et=+$("k_et").value;
+  const cls=cev<=k.cevsinir?"lte_630":"gt_630";
+  const row=D.kabul.find(r=>r[0]===cls&&r[1]<=boy&&r[2]>=boy);
+  let sonuc,pill;
+  if(!row){sonuc="RED";pill="p-crit";}
+  else if(et>=row[3]){sonuc="KABUL";pill="p-ok";}
+  else if(et>=row[4]){sonuc="ŞARTLI KABUL";pill="p-warn";}
+  else{sonuc="RED";pill="p-crit";}
+  $("k_karar").innerHTML=`<span class="pill ${pill}">${sonuc}</span>`+
+    (sonuc==="RED"?`<div class="note" style="margin-top:9px">Silindir deponun <b>Red Lokasyonu</b>'na
+      yönlendirilir ve netting adayı olamaz.</div>`:"");
+  $("k_deriv").innerHTML=`çevre_sınıfı = ${nf(cev,1)} ≤ ${k.cevsinir} ?  →  <b>${cls==="lte_630"?"≤"+k.cevsinir:">"+k.cevsinir}</b>\n\n`+
+   (row?`kriter satırı: boy ${row[1]}–${row[2]}  →  kabul ≥ ${nf(row[3],2)} · şartlı ≥ ${nf(row[4],2)}\n\n`+
+     `${nf(et,2)} ≥ ${nf(row[3],2)} ?  ${et>=row[3]?"EVET → KABUL":"HAYIR"}\n`+
+     (et>=row[3]?"":`${nf(et,2)} ≥ ${nf(row[4],2)} ?  ${et>=row[4]?"EVET → ŞARTLI KABUL":"HAYIR → RED"}`)
+    :`<b>boy ${nf(boy,1)} mm hiçbir aralığa uymuyor</b>\n<em>kod: kriter bulunamazsa otomatik RED</em>`);
+
+  if(redrawTable!==false){
+    $("k_tbl").innerHTML=`<tr><th>sınıf</th><th>boy min</th><th>boy max</th><th>kabul ≥</th><th>şartlı ≥</th><th></th></tr>`+
+      D.kabul.map((r,i)=>`<tr data-kr="${i}">
+        <td><select data-ki="${i}" data-f="0"><option value="lte_630" ${r[0]==="lte_630"?"selected":""}>≤sınır</option>
+          <option value="gt_630" ${r[0]==="gt_630"?"selected":""}>&gt;sınır</option></select></td>
+        <td><input type="number" data-ki="${i}" data-f="1" value="${r[1]}" style="width:74px"></td>
+        <td><input type="number" data-ki="${i}" data-f="2" value="${r[2]}" style="width:74px"></td>
+        <td><input type="number" step="0.01" data-ki="${i}" data-f="3" value="${r[3]}" style="width:70px"></td>
+        <td><input type="number" step="0.01" data-ki="${i}" data-f="4" value="${r[4]}" style="width:70px"></td>
+        <td><button class="mini" data-kdel="${i}" title="sil">×</button></td></tr>`).join("");
+    $("k_tbl").querySelectorAll("[data-ki]").forEach(el=>el.addEventListener("input",()=>{
+      const i=+el.dataset.ki,f=+el.dataset.f;
+      D.kabul[i][f]=f===0?el.value:+el.value; save(); calcKabul(false);}));
+    $("k_tbl").querySelectorAll("[data-kdel]").forEach(b=>b.addEventListener("click",()=>{
+      D.kabul.splice(+b.dataset.kdel,1); save(); calcKabul();}));
+  }
+  const ri=row?D.kabul.indexOf(row):-1;
+  $("k_tbl").querySelectorAll("[data-kr]").forEach(tr=>
+    tr.classList.toggle("on",+tr.dataset.kr===ri));
+
+  const gaps=[];
+  [...new Set(D.kabul.map(r=>r[0]))].forEach(c=>{
+    const rs=D.kabul.filter(r=>r[0]===c).sort((a,b)=>a[1]-b[1]);
+    for(let i=0;i<rs.length-1;i++) if(rs[i+1][1]-rs[i][2]>1)
+      gaps.push(`${c==="lte_630"?"≤sınır":">sınır"} · ${rs[i][2]} ile ${rs[i+1][1]} arası`);});
+  $("k_gaps").innerHTML=gaps.length
+    ? `<div class="warnbox"><b>${gaps.length} boşluk bulundu.</b> Bu aralıklardaki boy değerleri
+       hiçbir kritere uymaz → otomatik RED alır.</div><div class="tw" style="margin-top:11px">
+       <table><tr><th>aralık</th></tr>`+gaps.map(g=>`<tr><td>${esc(g)}</td></tr>`).join("")+`</table></div>`
+    : `<span class="pill p-ok">Boşluk yok</span>`;
+}
+$("k_add").addEventListener("click",()=>{D.kabul.push(["lte_630",0,0,0,0]);save();calcKabul();});
+
+/* ═══════════ 06 ÖZEL FORMÜL ═══════════ */
+function renderVars(){
+  $("o_vars").innerHTML=Object.entries(cvars).map(([k,v])=>
+    `<div class="field"><label class="mono" style="font-size:12px">${esc(k)}</label>
+     <input type="number" step="any" data-cv="${esc(k)}" value="${v}"></div>`).join("");
+  $("o_vars").querySelectorAll("input[data-cv]").forEach(i=>
+    i.addEventListener("input",()=>{cvars[i.dataset.cv]=+i.value;renderCustom();save();}));
+}
+function evalExpr(expr){
+  const names=Object.keys(cvars),vals=names.map(n=>cvars[n]);
+  try{const fn=new Function(...names,"PI","abs","min","max","round","sqrt","pow","return ("+expr+");");
+    const r=fn(...vals,Math.PI,Math.abs,Math.min,Math.max,Math.round,Math.sqrt,Math.pow);
+    return typeof r==="number"&&Number.isFinite(r)?{ok:true,v:r}:{ok:false,e:"sayı değil"};
+  }catch(err){return {ok:false,e:err.message};}
+}
+function renderCustom(){
+  $("o_tbl").innerHTML=`<tr><th>ad</th><th>ifade</th><th>sonuç</th><th></th></tr>`+
+    (custom.length?custom.map((f,i)=>{const r=evalExpr(f.expr);
+      return `<tr><td>${esc(f.name)}</td><td style="color:var(--ink-2)">${esc(f.expr)}</td>
+      <td>${r.ok?`<b style="color:var(--copper)">${nf(r.v,4)}</b>`:`<span style="color:var(--crit)">${esc(r.e)}</span>`}</td>
+      <td><button class="mini" data-del="${i}">×</button></td></tr>`}).join("")
+      :`<tr><td colspan="4" style="color:var(--ink-3)">Henüz formül eklenmedi.</td></tr>`);
+  $("o_tbl").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    custom.splice(+b.dataset.del,1);renderCustom();save();}));
+}
+$("o_expr").addEventListener("input",()=>{const e=$("o_expr").value.trim();
+  if(!e){$("o_prev").textContent="";return;}
+  const r=evalExpr(e);
+  $("o_prev").innerHTML=r.ok?`= <b class="mono" style="color:var(--copper)">${nf(r.v,4)}</b>`
+    :`<span style="color:var(--crit)">${esc(r.e)}</span>`;});
+$("o_add").addEventListener("click",()=>{
+  const n=$("o_name").value.trim()||"formül "+(custom.length+1),e=$("o_expr").value.trim();
+  if(!e)return; custom.push({name:n,expr:e});
+  $("o_name").value="";$("o_expr").value="";$("o_prev").textContent="";renderCustom();save();});
+$("o_vadd").addEventListener("click",()=>{
+  const n=$("o_vname").value.trim().replace(/[^A-Za-z0-9_]/g,""); if(!n)return;
+  cvars[n]=+$("o_vval").value||0;$("o_vname").value="";$("o_vval").value="";renderVars();renderCustom();save();});
+
+/* ═══════════ 07 ROTA EDİTÖRÜ ═══════════ */
+function renderEditor(){
+  const prods=Object.keys(D.boms);
+  if(!prods.includes(selProd))selProd=prods[0];
+  $("e_plist").innerHTML=prods.map(p=>`<button class="pitem ${p===selProd?"on":""}" data-p="${esc(p)}">
+    <span>${esc(p)}</span><span class="c">${D.boms[p].length} reçete</span></button>`).join("")
+    ||`<div style="padding:12px;color:var(--ink-3);font-size:12.5px">Ürün yok.</div>`;
+  $("e_plist").querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{
+    selProd=b.dataset.p;renderEditor();}));
+
+  $("e_ops").innerHTML=`<tr><th>Türkçe adı</th><th>Odoo'daki adı</th><th>hazırlık</th><th></th></tr>`+
+    D.ops.map((o,i)=>`<tr>
+      <td><input type="text" data-oi="${i}" data-f="tr" value="${esc(o.tr||o.name)}" style="min-width:170px"></td>
+      <td style="color:var(--ink-3)">${esc(o.name)}</td>
+      <td><input type="checkbox" data-oi="${i}" data-f="pre" ${o.pre?"checked":""}></td>
+      <td><button class="mini" data-odel="${i}">×</button></td></tr>`).join("");
+  $("e_ops").querySelectorAll("[data-oi]").forEach(el=>{
+    const isChk=el.type==="checkbox";
+    el.addEventListener(isChk?"change":"input",()=>{
+      const o=D.ops[+el.dataset.oi];
+      if(isChk){o.pre=el.checked;save();renderEditor();calcRota();}
+      else{o.tr=el.value;save();calcRota();}});});
+  $("e_ops").querySelectorAll("[data-odel]").forEach(b=>b.addEventListener("click",()=>{
+    D.ops.splice(+b.dataset.odel,1);save();renderEditor();}));
+
+  const list=D.boms[selProd]||[];
+  const opOpts=D.ops.map(o=>`<option value="${esc(o.name)}">${esc(o.tr||o.name)}</option>`).join("");
+  const surfOpts=n=>`<option value="">(yüzey yok)</option>`+D.surf.map(s=>
+    `<option ${n===s.name?"selected":""}>${esc(s.name)}</option>`).join("");
+  const condOpts=n=>`<option value="">(durum yok)</option>`+D.durum.map(d=>
+    `<option ${n===d.name?"selected":""}>${esc(d.name)}</option>`).join("");
+
+  $("e_right").innerHTML=`
+   <div class="panel"><div class="panel-h"><i class="dot"></i>${esc(selProd)} — reçeteler<span class="sp"></span>
+     <button class="btn ghost sm" id="e_badd">+ Reçete ekle</button>
+     <button class="btn danger sm" id="e_pdel">Ürünü sil</button></div>
+     <div class="panel-b stack">`+
+   (list.length?list.map((b,bi)=>`
+    <div class="bcard">
+      <div class="bcard-h">
+        <input type="text" data-bi="${bi}" data-f="code" value="${esc(b.code)}" style="flex:1;min-width:200px">
+        <button class="mini" data-bdel="${bi}" title="reçeteyi sil">×</button>
+      </div>
+      <div class="bcard-b stack">
+        <div class="row">
+          <select data-bi="${bi}" data-f="surf" style="width:auto;min-width:150px">${surfOpts(b.surf)}</select>
+          <select data-bi="${bi}" data-f="cond" style="width:auto;min-width:170px">${condOpts(b.cond)}</select>
+          <label class="tag ${b.dr?"on":""}"><input type="checkbox" data-bi="${bi}" data-f="dr" ${b.dr?"checked":""}> çap düşme</label>
+          <label class="tag ${b.dk?"on":""}"><input type="checkbox" data-bi="${bi}" data-f="dk" ${b.dk?"checked":""}> dekrom</label>
+          <label class="tag ${b.rw?"on":""}"><input type="checkbox" data-bi="${bi}" data-f="rw" ${b.rw?"checked":""}> rework</label>
+        </div>
+        <div class="opgrid">`+
+        (b.ops.length?b.ops.map((o,oi)=>`
+          <div class="oprow ${isPre(o)?"pre":""}">
+            <div class="ix">${oi+1}</div>
+            <div class="nm">${esc(opTr(o))}<span class="orig">${esc(o)}</span></div>
+            <div class="row" style="gap:3px">
+              <button class="mini" data-mv="${bi}:${oi}:-1" ${oi===0?"disabled":""}>▲</button>
+              <button class="mini" data-mv="${bi}:${oi}:1" ${oi===b.ops.length-1?"disabled":""}>▼</button>
+              <button class="mini" data-oprm="${bi}:${oi}">×</button>
+            </div></div>`).join("")
+          :`<div class="warnbox">Bu reçetede operasyon yok → iş emri oluşmaz.</div>`)+`
+        </div>
+        <div class="row">
+          <select data-opadd="${bi}" style="flex:1;min-width:180px">${opOpts}</select>
+          <button class="btn ghost sm" data-opgo="${bi}">+ Operasyon ekle</button>
+        </div>
+      </div></div>`).join("")
+    :`<div class="note">Bu ürüne henüz reçete eklenmedi.</div>`)+
+   `</div></div>`;
+
+  $("e_badd").addEventListener("click",()=>{
+    D.boms[selProd].push({code:selProd+" - Yeni reçete",surf:null,cond:null,dr:false,dk:false,rw:false,ops:[]});
+    save();renderEditor();refreshSelects();calcRota();});
+  $("e_pdel").addEventListener("click",()=>{
+    if(Object.keys(D.boms).length<2){alert("En az bir ürün kalmalı.");return;}
+    delete D.boms[selProd];selProd=Object.keys(D.boms)[0];save();renderEditor();refreshSelects();calcRota();});
+
+  $("e_right").querySelectorAll("[data-bi]").forEach(el=>{
+    const isText=el.tagName==="INPUT"&&el.type==="text";
+    el.addEventListener(isText?"input":"change",()=>{
+      const b=D.boms[selProd][+el.dataset.bi],f=el.dataset.f;
+      b[f]=el.type==="checkbox"?el.checked:(f==="surf"||f==="cond"?(el.value||null):el.value);
+      save();calcRota();
+      if(isText){ // imleci kaybetmemek için sadece ürün listesini tazele
+        const it=$("e_plist").querySelector(`[data-p="${CSS.escape(selProd)}"] .c`);
+        if(it)it.textContent=D.boms[selProd].length+" reçete";
+      }else{renderEditor();refreshSelects();}});});
+  $("e_right").querySelectorAll("[data-bdel]").forEach(b=>b.addEventListener("click",()=>{
+    D.boms[selProd].splice(+b.dataset.bdel,1);save();renderEditor();calcRota();}));
+  $("e_right").querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",()=>{
+    const [bi,oi,d]=b.dataset.mv.split(":").map(Number);
+    const ops=D.boms[selProd][bi].ops,j=oi+d;
+    if(j<0||j>=ops.length)return; [ops[oi],ops[j]]=[ops[j],ops[oi]];
+    save();renderEditor();calcRota();}));
+  $("e_right").querySelectorAll("[data-oprm]").forEach(b=>b.addEventListener("click",()=>{
+    const [bi,oi]=b.dataset.oprm.split(":").map(Number);
+    D.boms[selProd][bi].ops.splice(oi,1);save();renderEditor();calcRota();}));
+  $("e_right").querySelectorAll("[data-opgo]").forEach(b=>b.addEventListener("click",()=>{
+    const bi=+b.dataset.opgo,sel=$("e_right").querySelector(`[data-opadd="${bi}"]`);
+    if(!sel||!sel.value)return; D.boms[selProd][bi].ops.push(sel.value);
+    save();renderEditor();calcRota();}));
+}
+$("e_padd").addEventListener("click",()=>{
+  const n=prompt("Ürün kodu (örn. P300):"); if(!n)return;
+  const key=n.trim(); if(!key||D.boms[key]){alert("Geçersiz veya zaten var.");return;}
+  D.boms[key]=[];selProd=key;save();renderEditor();refreshSelects();calcRota();});
+$("e_opadd").addEventListener("click",()=>{
+  const n=$("e_opnew").value.trim(); if(!n)return;
+  if(D.ops.some(o=>o.name===n)){alert("Bu operasyon zaten var.");return;}
+  D.ops.push({name:n,pre:false,tr:OPS_TR[n]||n});$("e_opnew").value="";save();renderEditor();});
+
+/* ═══════════ 08 VERİ & SABİTLER ═══════════ */
+function renderVeri(){
+  $("s_taban").value=D.sabit.taban;$("s_bolen").value=D.sabit.bolen;
+  $("s_kromdef").value=D.sabit.kromdef;$("s_cevsinir").value=D.sabit.cevsinir;
+
+  $("v_mat").innerHTML=`<tr><th>malzeme</th><th>ρ g/cm³</th><th></th></tr>`+
+    D.mats.map((m,i)=>`<tr><td><input type="text" data-mi="${i}" data-f="name" value="${esc(m.name)}"></td>
+      <td><input type="number" step="0.01" data-mi="${i}" data-f="rho" value="${m.rho}" style="width:80px"></td>
+      <td><button class="mini" data-mdel="${i}">×</button></td></tr>`).join("");
+  $("v_mat").querySelectorAll("[data-mi]").forEach(el=>el.addEventListener("input",()=>{
+    const m=D.mats[+el.dataset.mi],f=el.dataset.f;m[f]=f==="rho"?+el.value:el.value;
+    save();refreshSelects();calcTuk();}));
+  $("v_mat").querySelectorAll("[data-mdel]").forEach(b=>b.addEventListener("click",()=>{
+    D.mats.splice(+b.dataset.mdel,1);save();renderVeri();refreshSelects();calcTuk();}));
+
+  $("v_surf").innerHTML=`<tr><th>yüzey</th><th>kontrol modu</th><th>çelik payı mm</th><th>sıyırma µ</th>
+    <th>sıy. izin</th><th>dekrom</th><th>min kalan mm</th><th>vars. tip</th><th></th></tr>`+
+    D.surf.map((s,i)=>`<tr>
+      <td><input type="text" data-si="${i}" data-f="name" value="${esc(s.name)}" style="min-width:130px"></td>
+      <td><select data-si="${i}" data-f="mode">${["none","copper_thickness","steel_diameter","both"]
+        .map(m=>`<option ${s.mode===m?"selected":""}>${m}</option>`).join("")}</select></td>
+      <td><input type="number" step="0.001" data-si="${i}" data-f="minDelta" value="${s.minDelta}" style="width:78px"></td>
+      <td><input type="number" step="1" data-si="${i}" data-f="siyEsik" value="${s.siyEsik}" style="width:66px"></td>
+      <td><input type="checkbox" data-si="${i}" data-f="siyIzin" ${s.siyIzin?"checked":""}></td>
+      <td><input type="checkbox" data-si="${i}" data-f="dekrom" ${s.dekrom?"checked":""}></td>
+      <td><input type="number" step="0.001" data-si="${i}" data-f="minKalan" value="${s.minKalan}" style="width:78px"></td>
+      <td><select data-si="${i}" data-f="defType">${["cap_dusme","bakir_siyirma","celik_capdusme","dekrom"]
+        .map(t=>`<option ${s.defType===t?"selected":""}>${t}</option>`).join("")}</select></td>
+      <td><button class="mini" data-sdel="${i}">×</button></td></tr>`).join("");
+  $("v_surf").querySelectorAll("[data-si]").forEach(el=>{
+    const ev=el.type==="checkbox"?"change":"input";
+    el.addEventListener(ev,()=>{const s=D.surf[+el.dataset.si],f=el.dataset.f;
+      if(f==="name"){const old=s.name,nw=el.value;
+        Object.values(D.boms).forEach(l=>l.forEach(b=>{if(b.surf===old)b.surf=nw;}));
+        s.name=nw;}
+      else s[f]=el.type==="checkbox"?el.checked:(f==="minDelta"||f==="siyEsik"||f==="minKalan"?+el.value:el.value);
+      save();refreshSelects();calcCap();calcRota();});});
+  $("v_surf").querySelectorAll("[data-sdel]").forEach(b=>b.addEventListener("click",()=>{
+    D.surf.splice(+b.dataset.sdel,1);save();renderVeri();refreshSelects();calcCap();calcRota();}));
+
+  $("v_tip").innerHTML=`<tr><th>anahtar</th><th>etiket</th><th></th></tr>`+
+    D.tips.map((t,i)=>`<tr><td><input type="text" data-tpi="${i}" data-f="key" value="${esc(t.key)}" style="width:90px"></td>
+      <td><input type="text" data-tpi="${i}" data-f="label" value="${esc(t.label)}"></td>
+      <td><button class="mini" data-tpdel="${i}">×</button></td></tr>`).join("");
+  $("v_tip").querySelectorAll("[data-tpi]").forEach(el=>el.addEventListener("input",()=>{
+    D.tips[+el.dataset.tpi][el.dataset.f]=el.value;save();refreshSelects();calcNetting();calcCap();}));
+  $("v_tip").querySelectorAll("[data-tpdel]").forEach(b=>b.addEventListener("click",()=>{
+    D.tips.splice(+b.dataset.tpdel,1);save();renderVeri();refreshSelects();calcNetting();}));
+
+  $("v_tier").innerHTML=`<tr><th>tier</th><th>tip</th><th>tolerans µ</th><th>min bakır µ</th><th></th></tr>`+
+    D.tier.map((t,i)=>`<tr>
+      <td><input type="number" data-tri="${i}" data-f="tier" value="${t.tier}" style="width:56px"></td>
+      <td><select data-tri="${i}" data-f="tip">${D.tips.map(x=>
+        `<option value="${esc(x.key)}" ${t.tip===x.key?"selected":""}>${esc(x.label)}</option>`).join("")}</select></td>
+      <td><input type="number" data-tri="${i}" data-f="tol" value="${t.tol}" style="width:74px"></td>
+      <td><input type="number" data-tri="${i}" data-f="minCu" value="${t.minCu}" style="width:78px"></td>
+      <td><button class="mini" data-trdel="${i}">×</button></td></tr>`).join("");
+  $("v_tier").querySelectorAll("[data-tri]").forEach(el=>el.addEventListener("input",()=>{
+    const t=D.tier[+el.dataset.tri],f=el.dataset.f;t[f]=f==="tip"?el.value:+el.value;
+    save();calcNetting();calcCap();}));
+  $("v_tier").querySelectorAll("[data-trdel]").forEach(b=>b.addEventListener("click",()=>{
+    D.tier.splice(+b.dataset.trdel,1);save();renderVeri();calcNetting();calcCap();}));
+
+  $("v_dur").innerHTML=`<tr><th>silindir durumu</th><th>netting atla</th><th></th></tr>`+
+    D.durum.map((d,i)=>`<tr><td><input type="text" data-di="${i}" data-f="name" value="${esc(d.name)}" style="min-width:200px"></td>
+      <td><input type="checkbox" data-di="${i}" data-f="skip" ${d.skip?"checked":""}></td>
+      <td><button class="mini" data-ddel="${i}">×</button></td></tr>`).join("");
+  $("v_dur").querySelectorAll("[data-di]").forEach(el=>{
+    const ev=el.type==="checkbox"?"change":"input";
+    el.addEventListener(ev,()=>{const d=D.durum[+el.dataset.di],f=el.dataset.f;
+      if(f==="name"){const old=d.name,nw=el.value;
+        Object.values(D.boms).forEach(l=>l.forEach(b=>{if(b.cond===old)b.cond=nw;}));
+        d.name=nw;}
+      else d[f]=el.checked;
+      save();refreshSelects();calcRota();});});
+  $("v_dur").querySelectorAll("[data-ddel]").forEach(b=>b.addEventListener("click",()=>{
+    D.durum.splice(+b.dataset.ddel,1);save();renderVeri();refreshSelects();calcRota();}));
+}
+$("v_madd").addEventListener("click",()=>{D.mats.push({name:"Yeni malzeme",rho:1});save();renderVeri();refreshSelects();});
+$("v_sadd").addEventListener("click",()=>{D.surf.push({name:"Yeni yüzey",mode:"copper_thickness",
+  minDelta:0.35,siyEsik:170,siyIzin:false,dekrom:false,minKalan:0.17,defType:"cap_dusme",
+  sCapta:0.200,tabanBakir:0.100});
+  save();renderVeri();refreshSelects();});
+$("v_tadd").addEventListener("click",()=>{D.tips.push({key:"yeni",label:"Yeni tip"});save();renderVeri();refreshSelects();});
+$("v_tieradd").addEventListener("click",()=>{D.tier.push({tier:(D.tier.length?Math.max(...D.tier.map(t=>t.tier))+1:1),
+  tip:D.tips[0]?D.tips[0].key:"shaft",tol:40,minCu:210});save();renderVeri();calcNetting();});
+$("v_dadd").addEventListener("click",()=>{D.durum.push({name:"Yeni durum",skip:false});save();renderVeri();refreshSelects();});
+["s_taban","s_bolen","s_kromdef","s_cevsinir"].forEach(id=>
+  $(id).addEventListener("input",()=>{D.sabit[id.slice(2)]=+$(id).value;save();
+    calcNetting();calcCap();calcKabul();}));
+
+/* ═══════════ 09 TOPLU HESAP ═══════════ */
+const TP_COLS=[
+ ["urun","Ürün kodu","P100","hayır — boşsa rota hesaplanmaz"],
+ ["yuzey","Yüzey tipi","Kromlu","evet"],
+ ["durum","Silindir durumu","Kullanılmış","hayır"],
+ ["tip","Silindir tipi (shaft/cone veya Şaftlı/Konik)","shaft","hayır — varsayılan shaft"],
+ ["d_final","Final çap (mm)","230","EVET"],
+ ["t_krom","Krom kalınlığı (mm)","0,008","hayır — boşsa 8 µ varsayılır"],
+ ["d_lot","Depodaki silindirin çapı (mm)","229,97","EVET"],
+ ["t_bakir_lot","Lot bakır kalınlığı (mm)","0,200","evet — ön işlem kararı için"],
+ ["boy","Silindir boyu (mm)","1200","evet — tüketim için"],
+ ["odoo_t_req","Odoo'nun t_req değeri (µ)","132","hayır — sağlama için"],
+ ["odoo_bakir_kg","Odoo'nun bakır miktarı (kg)","1,0254","hayır — sağlama için"]];
+
+function tpNorm(s){return String(s||"").toLowerCase()
+  .replace(/[çÇ]/g,"c").replace(/[ğĞ]/g,"g").replace(/[ıİ]/g,"i")
+  .replace(/[öÖ]/g,"o").replace(/[şŞ]/g,"s").replace(/[üÜ]/g,"u")
+  .replace(/[^a-z0-9]/g,"");}
+const TP_ALIAS={urun:["urun","urunkodu","product","productcode","kod"],
+ yuzey:["yuzey","yuzeytipi","surface","surfacetype","silindiryuzeyi"],
+ durum:["durum","silindirdurumu","condition","cylindercondition"],
+ tip:["tip","silindirtipi","shaftcone","shaft","tipi"],
+ d_final:["dfinal","finalcap","finalcapmm","final","hedefcap"],
+ t_krom:["tkrom","kromkalinligi","chromethickness","krom"],
+ d_lot:["dlot","lotcap","lotcapi","silindircapi","originaldiameter","mevcutcap"],
+ t_bakir_lot:["tbakirlot","lotbakir","bakirkalinligi","copperthickness","mevcutbakir"],
+ boy:["boy","uzunluk","length","cylinderlength"],
+ odoo_t_req:["odootreq","treqodoo","odootreqmikron","odootreqµ"],
+ odoo_bakir_kg:["odoobakirkg","odookg","bakirkgodoo"]};
+function tpMap(h){const n=tpNorm(h);
+  for(const k in TP_ALIAS) if(TP_ALIAS[k].includes(n)) return k;
+  return null;}
+const tpNum=v=>{if(v==null)return NaN;
+  let s=String(v).trim().replace(/\s/g,"").replace(/"/g,"");
+  if(!s)return NaN;
+  if(s.includes(",")&&s.includes(".")) s=s.replace(/\./g,"").replace(",","."); // 1.234,56
+  else if(s.includes(",")) s=s.replace(",",".");                              // 0,008
+  const n=parseFloat(s); return Number.isFinite(n)?n:NaN;};
+
+function tpParse(txt){
+  const lines=txt.trim().split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2)return {err:"En az bir başlık ve bir veri satırı gerekli."};
+  const d=lines[0].includes("\t")?"\t":(lines[0].split(";").length>lines[0].split(",").length?";":",");
+  const heads=lines[0].split(d).map(h=>h.trim());
+  const map=heads.map(tpMap);
+  if(!map.includes("d_final")||!map.includes("d_lot"))
+    return {err:"Zorunlu sütunlar bulunamadı: <b>d_final</b> ve <b>d_lot</b>. Şablonu indirip başlıkları karşılaştırın."};
+  const rows=lines.slice(1).map(l=>{const c=l.split(d),o={};
+    map.forEach((k,i)=>{if(k)o[k]=(c[i]||"").trim();});return o;});
+  return {rows,bilinmeyen:heads.filter((h,i)=>!map[i])};
+}
+
+function tpCalc(r){
+  const k=D.sabit;
+  const tipRaw=tpNorm(r.tip||"shaft");
+  const tip=(tipRaw.startsWith("kon")||tipRaw.startsWith("cone"))?"cone":"shaft";
+  const Df=tpNum(r.d_final), tk=tpNum(r.t_krom), Dl=tpNum(r.d_lot),
+        tb=tpNum(r.t_bakir_lot), L=tpNum(r.boy);
+  if(!Number.isFinite(Df)||!Number.isFinite(Dl))return {hata:"d_final veya d_lot sayı değil"};
+  const Db=(Number.isFinite(tk)&&tk>0)?Df-2*tk:Df-k.kromdef;
+  const du=Math.abs(Dl-Db)*1000;
+  const tiers=D.tier.filter(t=>t.tip===tip).sort((a,b)=>a.tier-b.tier);
+  let tier=0; for(const t of tiers){if(du<=t.tol){tier=t.tier;break;}}
+  const treq=(du+k.taban)/(k.bolen||1);
+  const cuu=(Number.isFinite(tb)?tb:0)*1000;
+  const con=D.tier.find(t=>t.tip===tip&&t.tier===tier);
+
+  // Ön işlem kararı — 02 ile aynı mantık
+  const s=D.surf.find(x=>x.name===r.yuzey)||null;
+  let req=false,typ=null;
+  if(s&&s.mode!=="none"&&Number.isFinite(tb)){
+    if(s.name==="Kromlu"){
+      if(Df>0){ if(tb<s.minKalan){req=true;typ="cap_dusme";}
+        else if(s.dekrom&&Dl>Df){const c=(Dl-Df)/2;
+          if(c<tb&&(tb-c)>s.minKalan){req=true;typ="dekrom";}}}}
+    else if(s.name==="Celik"){
+      if(Df>0){const esik=Df-s.minDelta; if(Dl>esik){req=true;typ=s.defType||"celik_capdusme";}}}
+    else if(s.name==="Bakirli"){
+      if(cuu>0){ if(s.siyIzin&&cuu<s.siyEsik){req=true;typ="bakir_siyirma";}
+        else if(cuu<treq){req=true;typ="cap_dusme";}
+        else if(con&&cuu<con.minCu){req=true;typ="cap_dusme";}}}
+    else{
+      const aA=(s.mode==="copper_thickness"||s.mode==="both")&&cuu>0;
+      const bA=(s.mode==="steel_diameter"||s.mode==="both")&&cuu===0;
+      if(aA){ if(s.siyIzin&&cuu<s.siyEsik){req=true;typ="bakir_siyirma";}
+        else if(cuu<treq){req=true;typ="cap_dusme";}
+        else if(con&&cuu<con.minCu){req=true;typ="cap_dusme";}}
+      if(!req&&bA&&Df>0){const esik=Df-s.minDelta; if(Dl>esik){req=true;typ=s.defType||"celik_capdusme";}}}
+  }
+  // Excel kuralı (müşteri formülü)
+  let ex=null;
+  if(s&&Number.isFinite(tb)) ex=excelKural(Dl,Df,tb,s);
+
+  // Rota — her iki kurala göre ayrı
+  const dk=(typ==="dekrom"), dr=req&&!dk;
+  let bom=null;
+  if(r.urun&&D.boms[r.urun]) bom=findBom(r.urun,r.yuzey||null,r.durum||null,dr,dk,false).bom;
+  let bomEx=null;
+  if(ex&&r.urun&&D.boms[r.urun]){
+    const dkE=(ex.typ==="dekrom"), drE=!dkE;
+    bomEx=findBom(r.urun,r.yuzey||null,r.durum||null,drE,dkE,false).bom;
+  }
+  const ayrisma = ex ? ((req?typ:null)!==ex.typ) : null;
+  // Tüketim
+  const cu=D.mats.find(m=>/bak/i.test(m.name)), cr=D.mats.find(m=>/krom|chrom/i.test(m.name));
+  const P=Math.PI*Db, Lv=Number.isFinite(L)?L:0;
+  const kgCu=(cu&&Lv)?cu.rho*P*Lv*treq/1e9:NaN;
+  const tkr=(Number.isFinite(tk)&&tk>0)?tk*1000:(k.kromdef*1000/2);
+  const kgCr=(cr&&Lv)?cr.rho*P*Lv*tkr/1e9:NaN;
+  return {Db,du,tier,treq,req,typ,bom,kgCu,kgCr,tip,ex,bomEx,ayrisma};
+}
+
+let tpRows=[];
+function tpRun(){
+  const p=tpParse($("tp_in").value);
+  if(p.err){$("tp_msg").innerHTML=`<div class="warnbox">${p.err}</div>`;
+    $("tp_out").innerHTML="";$("tp_sum").innerHTML="";return;}
+  tpRows=p.rows.map(r=>({...r,...tpCalc(r)}));
+  let uyar=0,hata=0;
+  const cells=tpRows.map((r,i)=>{
+    if(r.hata){hata++;return `<tr><td>${i+1}</td><td colspan="10" style="color:var(--crit)">${esc(r.hata)}</td></tr>`;}
+    const okT=r.odoo_t_req?Math.abs(tpNum(r.odoo_t_req)-r.treq)<0.05:null;
+    const okK=r.odoo_bakir_kg?Math.abs(tpNum(r.odoo_bakir_kg)-r.kgCu)<0.001:null;
+    if(okT===false||okK===false)uyar++;
+    const mark=v=>v===null?"":v?`<span style="color:var(--ok)">✓</span>`:`<span style="color:var(--crit)">✗</span>`;
+    const kisa=b=>b?esc(b.code.replace(/^[PE]\d+\s*-\s*/,"")):`<span style="color:var(--crit)">yok</span>`;
+    return `<tr${r.ayrisma?' style="background:color-mix(in srgb,var(--crit) 9%,transparent)"':""}>
+      <td>${i+1}</td><td>${esc(r.urun||"—")}</td><td>${esc(r.yuzey||"—")}</td>
+      <td>${nf(r.Db,3)}</td><td>${nf(r.du,1)}</td>
+      <td>${r.tier||`<span style="color:var(--crit)">0</span>`}</td>
+      <td>${nf(r.treq,1)} ${mark(okT)}</td>
+      <td>${r.req?`<span style="color:var(--warn)">${esc(TIPADI[r.typ]||r.typ)}</span>`:"—"}</td>
+      <td>${kisa(r.bom)}</td>
+      <td>${r.ex?`<span style="color:var(--chrome)">${esc(TIPADI[r.ex.typ])}</span>`:"—"}</td>
+      <td>${r.ex?nf(r.ex.F,4):"—"}</td>
+      <td>${r.ex?kisa(r.bomEx):"—"}</td>
+      <td>${r.ayrisma===null?"—":r.ayrisma
+        ?`<span style="color:var(--crit);font-weight:600">AYRIŞMA</span>`
+        :`<span style="color:var(--ok)">aynı</span>`}</td>
+      <td>${Number.isFinite(r.kgCu)?nf(r.kgCu,4):"—"} ${mark(okK)}</td></tr>`;}).join("");
+  $("tp_out").innerHTML=`<tr><th>#</th><th>ürün</th><th>yüzey</th><th>bakırlı çap</th><th>δ µ</th>
+    <th>tier</th><th>t_req µ</th><th>ODOO kararı</th><th>ODOO reçete</th>
+    <th>EXCEL kararı</th><th>F mm</th><th>EXCEL reçete</th><th>kıyas</th>
+    <th>bakır kg</th></tr>`+cells;
+  const esikDisi=tpRows.filter(r=>!r.hata&&!r.tier).length;
+  const rotasiz=tpRows.filter(r=>!r.hata&&!r.bom).length;
+  const kiyaslanan=tpRows.filter(r=>!r.hata&&r.ayrisma!==null).length;
+  const ayrisan=tpRows.filter(r=>r.ayrisma===true).length;
+  $("tp_msg").innerHTML=(p.bilinmeyen&&p.bilinmeyen.length
+    ? `<div class="exp"><span class="t">Tanınmayan sütunlar</span>${esc(p.bilinmeyen.join(", "))}
+       — yok sayıldı. Doğru yazıldığından emin olun.</div>`:"")
+    +`<div class="note" style="margin-top:8px">${tpRows.length} satır işlendi.</div>`;
+  const ayrDetay=tpRows.map((r,i)=>({r,i})).filter(x=>x.r.ayrisma===true);
+  $("tp_sum").innerHTML=(kiyaslanan?`<div class="${ayrisan?"warnbox":"exp"}" style="margin-bottom:12px">
+    <b>Kural karşılaştırması:</b> ${kiyaslanan} satır iki kurala göre de hesaplandı,
+    <b>${ayrisan} tanesinde karar farklı</b> (${kiyaslanan?nf(ayrisan*100/kiyaslanan,1):0}%).
+    ${ayrisan?`<div class="tw" style="margin-top:10px"><table>
+      <tr><th>#</th><th>giriş çapı</th><th>bakır</th><th>Odoo</th><th>Excel</th>
+      <th>Odoo eşiği</th><th>Excel eşiği</th><th>fark µ</th></tr>`+
+      ayrDetay.map(({r,i})=>{
+        const sf=D.surf.find(x=>x.name===r.yuzey);
+        const odooEsik=sf?sf.minKalan+r.ex.h:null;
+        return `<tr><td>${i+1}</td><td>${esc(r.d_lot)}</td><td>${esc(r.t_bakir_lot)}</td>
+        <td>${esc(r.req?(TIPADI[r.typ]||r.typ):"ön işlem yok")}</td>
+        <td>${esc(TIPADI[r.ex.typ])}</td>
+        <td>${odooEsik!=null?nf(odooEsik,4):"—"}</td><td>${nf(r.ex.gereken,4)}</td>
+        <td>${odooEsik!=null?nf(Math.abs(r.ex.gereken-odooEsik)*1000,0):"—"}</td></tr>`;}).join("")+
+      `</table></div>`:""}</div>`:"")+
+   `<div class="res-grid">
+    <div class="res"><div class="k">Satır</div><div class="v">${tpRows.length}</div></div>
+    <div class="res"><div class="k">Kural ayrışması</div><div class="v" style="color:${ayrisan?"var(--crit)":"var(--ok)"}">${ayrisan}</div></div>
+    <div class="res"><div class="k">Eşik dışı</div><div class="v" style="color:${esikDisi?"var(--crit)":"inherit"}">${esikDisi}</div></div>
+    <div class="res"><div class="k">Rotası yok</div><div class="v" style="color:${rotasiz?"var(--crit)":"inherit"}">${rotasiz}</div></div>
+    <div class="res"><div class="k">Odoo ile uyuşmayan</div><div class="v" style="color:${uyar?"var(--crit)":"var(--ok)"}">${uyar}</div></div>
+    <div class="res"><div class="k">Hatalı satır</div><div class="v" style="color:${hata?"var(--crit)":"inherit"}">${hata}</div></div>
+    <div class="res"><div class="k">Toplam bakır</div><div class="v">${
+      nf(tpRows.reduce((a,r)=>a+(Number.isFinite(r.kgCu)?r.kgCu:0),0),3)}<span class="u">kg</span></div></div>
+    <div class="res"><div class="k">Toplam krom</div><div class="v">${
+      nf(tpRows.reduce((a,r)=>a+(Number.isFinite(r.kgCr)?r.kgCr:0),0),3)}<span class="u">kg</span></div></div>
+  </div>`;
+}
+function dl(name,txt){const b=new Blob(["﻿"+txt],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();
+  URL.revokeObjectURL(a.href);}
+$("tp_tmpl").addEventListener("click",()=>{
+  const h=TP_COLS.map(c=>c[0]).join(";");
+  const ex=["P100","Kromlu","Kullanılmış","shaft","230","0,008","229,97","0,200","1200","",""].join(";");
+  dl("toplu-hesap-sablon.csv",h+"\n"+ex);});
+$("tp_demo").addEventListener("click",()=>{
+  // Musteri Excel'inden secilmis satirlar (D_final = 165,45 · bakirli final cap)
+  // Not: burada d_final = BAKIRLI final cap oldugu icin t_krom bos birakildi.
+  $("tp_in").value=
+   "urun;yuzey;durum;tip;d_final;t_krom;d_lot;t_bakir_lot;boy;odoo_t_req;odoo_bakir_kg\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,00;0,150;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,22;0,170;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,39;0,170;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,42;0,170;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,44;0,170;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,45;0,200;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,45;0,180;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,55;0,250;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;165,45;;165,65;0,250;1200;;\n"+
+   "P100;Kromlu;Kullanılmış;shaft;166,83;;166,83;0,890;1200;;";
+  tpRun();});
+$("tp_file").addEventListener("click",()=>{
+  const i=document.createElement("input");i.type="file";i.accept=".csv,.txt,.tsv";
+  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{$("tp_in").value=r.result;tpRun();};r.readAsText(f,"UTF-8");};
+  i.click();});
+$("tp_run").addEventListener("click",tpRun);
+$("tp_csv").addEventListener("click",()=>{
+  if(!tpRows.length){alert("Önce hesaplayın.");return;}
+  const h=["satir","urun","yuzey","durum","tip","d_final","d_lot","t_bakir_lot",
+    "bakirli_cap","delta_mikron","tier","t_req_mikron",
+    "ODOO_on_islem","ODOO_recete","ODOO_adim",
+    "EXCEL_h","EXCEL_F","EXCEL_gereken_bakir","EXCEL_on_islem","EXCEL_recete",
+    "KIYAS","bakir_kg","krom_kg","odoo_t_req","odoo_bakir_kg","kontrol"];
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const rows=tpRows.map((r,i)=>{
+    const okT=r.odoo_t_req?(Math.abs(tpNum(r.odoo_t_req)-r.treq)<0.05?"UYDU":"FARK VAR"):"";
+    const okK=r.odoo_bakir_kg?(Math.abs(tpNum(r.odoo_bakir_kg)-r.kgCu)<0.001?"UYDU":"FARK VAR"):"";
+    return [i+1,r.urun,r.yuzey,r.durum,r.tip,r.d_final,r.d_lot,r.t_bakir_lot,
+      r.Db!=null?r.Db.toFixed(3):"",r.du!=null?r.du.toFixed(1):"",r.tier,
+      r.treq!=null?r.treq.toFixed(2):"",
+      r.req?(TIPADI[r.typ]||r.typ):"on islem yok",
+      r.bom?r.bom.code:"BULUNAMADI",r.bom?r.bom.ops.length:"",
+      r.ex?r.ex.h.toFixed(4):"",r.ex?r.ex.F.toFixed(4):"",r.ex?r.ex.gereken.toFixed(4):"",
+      r.ex?TIPADI[r.ex.typ]:"",r.bomEx?r.bomEx.code:"",
+      r.ayrisma===null?"":(r.ayrisma?"AYRISMA":"ayni"),
+      Number.isFinite(r.kgCu)?r.kgCu.toFixed(4):"",Number.isFinite(r.kgCr)?r.kgCr.toFixed(4):"",
+      r.odoo_t_req||"",r.odoo_bakir_kg||"",[okT,okK].filter(Boolean).join(" / ")].map(q).join(";");});
+  dl("toplu-hesap-sonuc.csv",h.join(";")+"\n"+rows.join("\n"));});
+function tpCols(){
+  $("tp_cols").innerHTML=`<tr><th>sütun adı</th><th>ne demek</th><th>örnek</th><th>zorunlu mu</th></tr>`+
+    TP_COLS.map(c=>`<tr><td style="color:var(--copper)">${c[0]}</td><td>${esc(c[1])}</td>
+      <td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join("");
+}
+
+/* ═══════════ SELECT DOLDURMA ═══════════ */
+function keep(sel,val){ if([...sel.options].some(o=>o.value===val)) sel.value=val; }
+function refreshSelects(){
+  const tipOpts=D.tips.map(t=>`<option value="${esc(t.key)}">${esc(t.label)}</option>`).join("");
+  [["n_tip"],["c_tip"]].forEach(([id])=>{const v=$(id).value;$(id).innerHTML=tipOpts;keep($(id),v);});
+  const so=D.surf.map(s=>`<option>${esc(s.name)}</option>`).join("");
+  let v=$("c_yuzey").value;$("c_yuzey").innerHTML=so;keep($("c_yuzey"),v||"Kromlu");
+  v=$("r_yuzey").value;$("r_yuzey").innerHTML=`<option value="">(yok)</option>`+so;keep($("r_yuzey"),v);
+  v=$("r_urun").value;$("r_urun").innerHTML=Object.keys(D.boms).map(p=>`<option>${esc(p)}</option>`).join("");keep($("r_urun"),v);
+  v=$("r_durum").value;$("r_durum").innerHTML=`<option value="">(yok)</option>`+
+    D.durum.map(d=>`<option>${esc(d.name)}</option>`).join("");keep($("r_durum"),v);
+  v=$("t_mat").value;$("t_mat").innerHTML=D.mats.map((m,i)=>
+    `<option value="${i}">${esc(m.name)} — ${nf(m.rho,2)}</option>`).join("")+
+    `<option value="-1">Özel yoğunluk</option>`;keep($("t_mat"),v);
+}
+
+/* ═══════════ BAĞLANTILAR ═══════════ */
+const all=()=>{calcNetting();calcCap();calcTuk();calcRota();calcKabul();renderCustom();};
+document.addEventListener("input",e=>{
+  const id=e.target.id||"";
+  if(id.startsWith("n_"))calcNetting();
+  else if(id.startsWith("c_"))calcCap();
+  else if(id.startsWith("t_"))calcTuk();
+  else if(id.startsWith("r_"))calcRota();
+  else if(id.startsWith("k_"))calcKabul();
+});
+document.addEventListener("change",e=>{const id=e.target.id||"";
+  if(id.startsWith("t_"))calcTuk(); else if(id.startsWith("c_"))calcCap();
+  else if(id.startsWith("r_"))calcRota(); else if(id.startsWith("n_"))calcNetting();});
+
+$("btn-theme").addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme",cur?(cur==="dark"?"light":"dark"):(sysDark?"light":"dark"));});
+
+$("btn-reset").addEventListener("click",()=>{
+  if(!confirm("Tüm düzenlemeler silinip fabrika ayarlarına dönülecek. Emin misiniz?"))return;
+  D=clone(FACTORY);custom=[];selProd=Object.keys(D.boms)[0];
+  save();renderVeri();refreshSelects();renderEditor();renderVars();all();});
+
+$("btn-export").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({D,custom,cvars},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="silindir-tezgah-veri.json";a.click();URL.revokeObjectURL(a.href);});
+
+$("btn-import").addEventListener("click",()=>{
+  const inp=document.createElement("input");inp.type="file";inp.accept=".json";
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);
+      if(d.D)D=d.D; if(d.custom)custom=d.custom; if(d.cvars)cvars=d.cvars;
+      if(!D.boms[selProd])selProd=Object.keys(D.boms)[0];
+      save();renderVeri();refreshSelects();renderEditor();renderVars();all();
+    }catch(err){alert("Dosya okunamadı: "+err.message);}};
+    r.readAsText(f);};
+  inp.click();});
+
+try{ if(localStorage.getItem(LS+"-exp")==="0"){
+  document.body.classList.add("no-exp"); $("btn-exp").textContent="Açıklamalar: KAPALI"; } }catch(e){}
+load(); renderVeri(); refreshSelects(); renderEditor(); renderVars(); tpCols(); all();
+</script>
